@@ -26,6 +26,7 @@ export async function staticApi(url: string, init?: RequestInit): Promise<unknow
     case "/api/press": return file("press.json");
     case "/api/announcements": return file(u.searchParams.get("src") === "nrf" ? "announcements-nrf.json" : "announcements-iris.json");
     case "/api/status": return file("status.json");
+    case "/api/events": return file("univ-events.json");
     case "/api/news": {
       const from = u.searchParams.get("from") ?? undefined, until = u.searchParams.get("until") ?? undefined;
       return { provider: "link_only", state: "link_only", articles: [], links: newsLinks(q, from, until),

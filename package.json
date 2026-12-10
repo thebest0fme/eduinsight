@@ -9,7 +9,8 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "collect": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/collect.mts"
+    "collect": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/collect.mts",
+    "discover": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/discover-boards.mts"
   },
   "dependencies": {
     "next": "16.5.0",

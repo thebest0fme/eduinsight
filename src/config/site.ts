@@ -12,4 +12,4 @@ export const DEFAULT_KEYWORDS = [
 ];
 
 /** 권장 초기 갱신 주기(분) — 기획서 13-3 */
-export const REFRESH_MINUTES = { moe: 60, iris: 60 };
+export const REFRESH_MINUTES = { moe: 60, iris: 60, univ: 360 };

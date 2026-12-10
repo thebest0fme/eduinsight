@@ -10,6 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { collectMoe } from "@/server/collectors/moe";
 import { collectIris } from "@/server/collectors/iris";
+import { collectUnivEvents, type BoardResult, type UnivEvent } from "@/server/collectors/univEvents";
+import { UNCOVERED } from "@/config/univEvents";
+import { classifyEvent, keepEvent } from "@/lib/engine/events";
 import { getItems, getRun, setRun, upsertItems } from "@/server/db";
 import { classify } from "@/lib/engine/classify";
 import type { Announcement, PressRelease, SourceInfo, SourceState } from "@/lib/types";
@@ -19,7 +22,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const now = new Date().toISOString();
 const write = (name: string, data: unknown) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(data));
 
-async function run<T extends { id: string }>(kind: "moe" | "iris", fn: () => Promise<T[]>): Promise<{ fresh: T[] | null; error?: string }> {
+type Kind = "moe" | "iris" | "univ";
+async function run<T extends { id: string }>(kind: Kind, fn: () => Promise<T[]>): Promise<{ fresh: T[] | null; error?: string }> {
   try {
     const items = await fn();
     upsertItems(kind, items);
@@ -34,7 +38,7 @@ async function run<T extends { id: string }>(kind: "moe" | "iris", fn: () => Pro
   }
 }
 
-function listing<T>(kind: "moe" | "iris", items: T[], error?: string) {
+function listing<T>(kind: Kind, items: T[], error?: string) {
   const r = getRun(kind);
   const state: SourceState = error ? (items.length ? "stale" : "error") : items.length ? "ok" : "empty";
   const message = error
@@ -45,6 +49,27 @@ function listing<T>(kind: "moe" | "iris", items: T[], error?: string) {
 
 const moe = await run("moe", () => collectMoe(3, 30));
 const iris = await run("iris", () => collectIris(5, 40));
+
+// 대학 교육혁신 행사: 게시판별 성공·실패를 따로 기록(한 대학 실패가 전체 실패가 되지 않음)
+let boardResults: BoardResult[] = [];
+const univ = await run("univ", async () => {
+  const r = await collectUnivEvents();
+  boardResults = r.results;
+  if (!r.results.some((b) => b.ok)) throw new Error("모든 대학 게시판 접속 실패");
+  return r.events;
+});
+// 최근 120일 이내에 수집된 행사 (오늘 목록에서 빠진 글도 행사일이 남아 있으면 유지)
+const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+const univEvents = getItems<UnivEvent>("univ", 3000)
+  .filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e))
+  .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
+  .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
+write("univ-events.json", {
+  ...listing("univ", univEvents, univ.error),
+  message: univ.error ? `오늘 수집 실패 · 이전 자료 표시 (${univ.error})` : "전국 4년제 대학·협의체 게시판 수집 결과 · 매일 오전 7시 갱신",
+  boards: boardResults.length ? boardResults : null,
+  uncovered: UNCOVERED,
+});
 
 // 보도자료: 최근 수집분 포함 누적 자료 중 최신 120건
 const press = getItems<PressRelease>("moe", 1000).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 120);
@@ -62,12 +87,13 @@ write("announcements-iris.json", listing("iris", ann, iris.error));
 write("announcements-nrf.json", listing("iris", ann.filter((a) => a.src === "nrf"), iris.error));
 
 // 연계 상태
-const st = (kind: "moe" | "iris", count: number, error?: string): SourceState => (error ? (count ? "stale" : "error") : "ok");
+const st = (kind: Kind, count: number, error?: string): SourceState => (error ? (count ? "stale" : "error") : "ok");
 const sources: SourceInfo[] = [
   { id: "moe", group: "press", name: "교육부 보도자료 (게시판 공개 페이지 수집)", state: st("moe", press.length, moe.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · ${press.length}건`, lastSuccessAt: getRun("moe").lastOk, lastError: moe.error },
   { id: "news:link", group: "news", name: "네이버 뉴스·빅카인즈 검색페이지 연결", state: "ok", live: false, envKeys: [], note: "검색어와 기간을 담아 공식 검색 화면으로 연결" },
   { id: "news:api", group: "news", name: "네이버 뉴스 API · 빅카인즈 API", state: "link_only", live: false, envKeys: [], note: "공개 사이트 버전에서는 사용하지 않음(인증키를 공개 저장소에 둘 수 없음)" },
   { id: "iris", group: "announcement", name: "IRIS 사업공고 (공개 화면 경로 수집, 한국연구재단 R&D 공고 포함)", state: st("iris", ann.length, iris.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · 접수중·예정 ${ann.length}건 · 공식 Open API 아님`, lastSuccessAt: getRun("iris").lastOk, lastError: iris.error },
+  { id: "univ", group: "press", name: "대학 교육혁신 행사 (전국 4년제 대학·협의체 게시판)", state: st("univ", univEvents.length, univ.error), live: true, envKeys: [], note: `게시판 ${boardResults.filter((b) => b.ok).length}/${boardResults.length}곳 접속 · 행사 ${univEvents.length}건 · 미연결 대학은 행사 화면에 사유 표시`, lastSuccessAt: getRun("univ").lastOk, lastError: univ.error },
   { id: "nrf", group: "announcement", name: "한국연구재단 홈페이지", state: "link_only", live: false, envKeys: [], note: "robots.txt가 수집 금지 → 링크만. R&D 공고는 IRIS 수집분 사용" },
   { id: "law", group: "law", name: "국가법령정보센터", state: "link_only", live: false, envKeys: [], note: "법령명 원문 링크·업무 주제 매핑" },
   { id: "kosis", group: "stats", name: "KOSIS·공공데이터포털 등 통계", state: "link_only", live: false, envKeys: [], note: "검색어를 담은 공식 검색 링크" },

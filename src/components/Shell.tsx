@@ -9,6 +9,7 @@ export const MENU = [
   { href: "/press", label: "교육부 보도자료", icon: "news", color: "#2c5ea8", group: "메인" },
   { href: "/iris", label: "IRIS 공고 조회", icon: "flask", color: "#0f7b8a", group: "공고 관리" },
   { href: "/nrf", label: "한국연구재단 사업 조회", icon: "award", color: "#5a52b0", group: "공고 관리" },
+  { href: "/events", label: "대학 교육혁신 행사", icon: "calendar", color: "#7a4a78", group: "대학 행사" },
   { href: "/law", label: "법령·규정 통합 검색", icon: "scale", color: "#8a5a14", group: "법령·규정" },
   { href: "/stats", label: "통계자료 검색 및 추천", icon: "chart", color: "#2f7d4f", group: "통계·데이터" },
 ];

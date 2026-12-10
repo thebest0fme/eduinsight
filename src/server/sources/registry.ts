@@ -12,16 +12,17 @@ export function listSources(): SourceInfo[] {
   const keyed = (has: boolean): SourceState => (has ? "ok" : "key_required");
   const demo = env.dataMode === "demo";
 
-  const scraped = (id: "moe" | "iris", name: string, note: string, group: SourceInfo["group"]): SourceInfo => {
+  const scraped = (id: "moe" | "iris" | "univ", name: string, note: string, group: SourceInfo["group"]): SourceInfo => {
     if (demo) return { id, group, name, state: "link_only", live: false, envKeys: ["DATA_MODE"], note: "DATA_MODE=demo · DEMO 자료 표시 중" };
     const c = collectorInfo(id);
     const failed = !!c.lastError && (!c.lastOk || (c.lastTry ?? "") > c.lastOk);
     const state: SourceState = c.collecting && !c.count ? "collecting" : failed ? (c.count ? "stale" : "error") : c.count ? "ok" : "collecting";
-    return { id, group, name, state, live: c.count > 0, envKeys: [], note: `${note} · 저장 ${c.count}건 · 갱신 1시간`, lastSuccessAt: c.lastOk, lastError: failed ? c.lastError : undefined };
+    return { id, group, name, state, live: c.count > 0, envKeys: [], note: `${note} · 저장 ${c.count}건`, lastSuccessAt: c.lastOk, lastError: failed ? c.lastError : undefined };
   };
 
   return [
     scraped("moe", "교육부 보도자료 (게시판 공개 페이지 수집)", "robots.txt 허용 경로만, 첨부 다운로드 안 함, 공공누리 출처표시", "press"),
+    scraped("univ", "대학 교육혁신 행사 (전국 4년제 대학·협의체 게시판)", "robots.txt 허용 게시판만, 6시간 갱신", "press"),
     { id: "news:bigkinds", group: "news", name: "빅카인즈 Open API", state: n.bigkinds, live: n.bigkinds === "ok", envKeys: ["BIGKINDS_API_KEY", "BIGKINDS_API_ENDPOINT"], note: `기관 이용 승인 후 사용 · 오늘 호출 ${quota.used("news:bigkinds")}/${env.newsDailyLimit || "한도 미설정"}`, ...h("news:bigkinds") },
     { id: "news:naver", group: "news", name: "네이버 뉴스 검색 API", state: n.naver, live: n.naver === "ok", envKeys: ["NAVER_API_HUB_CLIENT_ID", "NAVER_API_HUB_CLIENT_SECRET"], note: `인증키 없이도 아래 검색페이지 연결은 작동 · 오늘 호출 ${quota.used("news:naver")}/${env.newsDailyLimit || "한도 미설정"}`, ...h("news:naver") },
     { id: "news:link", group: "news", name: "네이버 뉴스·빅카인즈 검색페이지 연결", state: "ok", live: false, envKeys: [], note: `뉴스 검색 모드: ${env.newsProvider}` },

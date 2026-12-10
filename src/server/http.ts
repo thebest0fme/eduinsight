@@ -1,5 +1,6 @@
 import "server-only";
 import { redact } from "./env";
+import { BOARDS } from "@/config/univEvents";
 
 /**
  * 외부 호출은 반드시 이 함수를 거친다.
@@ -15,6 +16,8 @@ export const ALLOWED_HOSTS = [
   "tools.kinds.or.kr", "www.bigkinds.or.kr",
   // 공개 웹페이지 수집(robots.txt 허용 경로만): 교육부 보도자료 게시판, IRIS 사업공고
   "www.moe.go.kr", "www.iris.go.kr",
+  // 대학 교육혁신 행사: 설정 파일(config/univEvents.ts)에 등록된 게시판의 호스트만
+  ...BOARDS.map((b) => new URL(b.url).hostname),
 ];
 
 export class UpstreamError extends Error {

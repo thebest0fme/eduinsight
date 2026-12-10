@@ -45,12 +45,25 @@ export function robotsAllows(rules: { allow: string[]; disallow: string[] }, pat
 const robotsCache = new Map<string, { at: number; rules: { allow: string[]; disallow: string[] } }>();
 const lastHit = new Map<string, number>();
 
-async function rawFetch(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+async function rawFetchOnce(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     return await fetch(url, { ...init, signal: ctrl.signal, cache: "no-store", redirect: "follow", headers: { "User-Agent": USER_AGENT, ...(init.headers ?? {}) } });
   } finally { clearTimeout(t); }
+}
+
+/** 일시적인 연결 오류(여러 사이트에 동시에 처음 접속할 때 등)는 잠시 뒤 최대 2번 다시 시도 */
+async function rawFetch(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await rawFetchOnce(url, init, timeoutMs);
+    } catch (e) {
+      const transient = e instanceof TypeError || (e instanceof Error && /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket/i.test(e.message + String((e as { cause?: unknown }).cause ?? "")));
+      if (!transient || attempt >= 2) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
 }
 
 async function rules(origin: string) {
@@ -80,16 +93,23 @@ export async function politeFetch(url: string, init: RequestInit = {}, maxBytes 
   catch (e) { throw new UpstreamError("error", e instanceof Error ? e.message : String(e)); }
   if (res.status === 429) throw new UpstreamError("quota_exceeded", "기관 서버가 요청을 제한했습니다(429)");
   if (!res.ok) throw new UpstreamError("error", `기관 서버 응답 오류(${res.status})`);
-  const text = await res.text();
-  if (text.length > maxBytes) throw new UpstreamError("error", "응답이 너무 큽니다");
-  return text;
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > maxBytes) throw new UpstreamError("error", "응답이 너무 큽니다");
+  return decodeBody(buf, res.headers.get("content-type") ?? "");
+}
+
+/** 일부 대학 누리집은 아직 EUC-KR을 쓴다: 응답 헤더나 meta charset을 보고 맞게 읽는다 */
+export function decodeBody(buf: Buffer, contentType: string): string {
+  const head = buf.subarray(0, 4000).toString("latin1");
+  const euc = /euc-kr|ks_c_5601|cp949/i.test(contentType) || /charset\s*=\s*["']?(euc-kr|ks_c_5601|cp949)/i.test(head);
+  return euc ? new TextDecoder("euc-kr").decode(buf) : buf.toString("utf8");
 }
 
 /** HTML → 텍스트 (스크립트 제거, 태그 제거, 엔티티 복원). 결과는 항상 텍스트로만 화면에 출력한다. */
 export function htmlToText(html: string): string {
   return decodeEntities(
     html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
+      .replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|tr|h\d|dt|dd)>/gi, "\n").replace(/<(p|div|h\d|dt|dd)\b/gi, "\n$&")
       .replace(/<[^>]+>/g, " "),
   ).replace(/[ \t ]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 }

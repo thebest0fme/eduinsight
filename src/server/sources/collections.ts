@@ -5,6 +5,9 @@ import { getItems, getRun, setRun, upsertItems } from "../db";
 import { markErr, markOk } from "../cache";
 import { collectMoe } from "../collectors/moe";
 import { collectIris } from "../collectors/iris";
+import { collectUnivEvents, type BoardResult, type UnivEvent } from "../collectors/univEvents";
+import { UNCOVERED } from "@/config/univEvents";
+import { classifyEvent, keepEvent } from "@/lib/engine/events";
 import { REFRESH_MINUTES } from "@/config/site";
 import type { Announcement, PressRelease, SourceState } from "@/lib/types";
 
@@ -14,8 +17,13 @@ import type { Announcement, PressRelease, SourceState } from "@/lib/types";
  * - 수집이 실패하면 마지막 정상 수집 자료를 "최근 수집 데이터 표시 중"으로 보여준다
  * - DATA_MODE=demo 이면 수집하지 않고 DEMO 자료만 보여준다(실제 자료와 섞지 않음)
  */
-type Kind = "moe" | "iris";
-const RUNNERS: Record<Kind, () => Promise<{ id: string }[]>> = { moe: () => collectMoe(), iris: () => collectIris() };
+type Kind = "moe" | "iris" | "univ";
+let lastBoards: BoardResult[] = [];
+const RUNNERS: Record<Kind, () => Promise<{ id: string }[]>> = {
+  moe: () => collectMoe(),
+  iris: () => collectIris(),
+  univ: async () => { const r = await collectUnivEvents(); lastBoards = r.results; return r.events; },
+};
 const running = new Map<Kind, Promise<void>>();
 
 export function isCollecting(kind: Kind) { return running.has(kind); }
@@ -81,6 +89,17 @@ export async function listAnnouncements(src: "iris" | "nrf"): Promise<Listing<An
   const all = getItems<Announcement>("iris");
   // IRIS 메뉴는 IRIS 전체, 한국연구재단 메뉴는 전문기관이 한국연구재단인 IRIS 공고
   return listing("iris", src === "iris" ? all : all.filter((a) => a.src === "nrf"));
+}
+
+export async function listUnivEvents() {
+  const base = { uncovered: UNCOVERED, boards: lastBoards.length ? lastBoards : null };
+  if (env.dataMode === "demo") return { state: "link_only" as SourceState, mode: "demo", items: [], message: "DATA_MODE=demo · 대학 행사는 실제 수집 시에만 표시", ...base };
+  ensureFresh("univ");
+  const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+  const items = getItems<UnivEvent>("univ", 3000).filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e))
+    .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
+    .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
+  return { ...listing("univ", items), ...base };
 }
 
 export function collectorInfo(kind: Kind) {
