@@ -1,0 +1,81 @@
+# EduInsight 공개 사이트: 매일 수집 → 정적 사이트 빌드 → GitHub Pages 배포
+# 처음 한 번: 저장소 Settings → Pages → Build and deployment → Source를 "GitHub Actions"로 설정
+name: 매일 수집 및 사이트 갱신
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 매일 07:00 (한국 시간) = 22:00 UTC
+  workflow_dispatch:        # Actions 탭에서 수동 실행
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # 전날까지 수집한 자료(DB)를 이어받는다. 수집이 실패한 날은 이 자료를 그대로 보여준다
+      - name: 이전 수집 자료 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: data/eduinsight.db
+          key: eduinsight-db-${{ github.run_id }}
+          restore-keys: eduinsight-db-
+
+      - name: 교육부·IRIS 수집
+        run: npm run collect
+        env:
+          DATABASE_PATH: data/eduinsight.db
+
+      - name: 수집 자료 보관
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/eduinsight.db
+          key: eduinsight-db-${{ github.run_id }}
+
+      - name: 테스트
+        run: npm test
+
+      # 공개 사이트에는 서버 API가 없으므로 API 폴더를 빼고 정적 사이트로 빌드
+      - name: 정적 사이트 빌드
+        run: |
+          rm -rf src/app/api
+          npx next build
+          node scripts/fix-export.mjs out
+        env:
+          NEXT_PUBLIC_STATIC: "1"
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
