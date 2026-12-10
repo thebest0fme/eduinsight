@@ -1,0 +1,73 @@
+# EduInsight 접속 시험: GitHub 서버(해외)에서 교육부·IRIS 공개 페이지에 접속되는지 확인
+# 사용법: 저장소에서 .github/workflows/probe.yml 로 만들고 Actions 탭에서 "Run workflow"
+name: EduInsight 접속 시험
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 교육부·IRIS 접속 시험
+        run: |
+          cat > probe.mjs <<'EOF'
+          const UA = "EduInsight/0.1 (education policy info service; respects robots.txt)";
+          const lines = [];
+          let failed = 0;
+          const log = (s) => { console.log(s); lines.push(s); };
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+          async function get(name, url, init = {}) {
+            const t = Date.now();
+            try {
+              const r = await fetch(url, { ...init, headers: { "User-Agent": UA, ...(init.headers || {}) }, signal: AbortSignal.timeout(20000) });
+              const body = await r.text();
+              log(`| ${name} | HTTP ${r.status} | ${Date.now() - t}ms | ${body.length}자 |`);
+              if (!r.ok) failed++;
+              await sleep(1000);
+              return body;
+            } catch (e) {
+              log(`| ${name} | 실패: ${e.cause?.code || e.message} | ${Date.now() - t}ms | - |`);
+              failed++;
+              return "";
+            }
+          }
+
+          log("| 시험 | 결과 | 시간 | 크기 |");
+          log("|---|---|---|---|");
+          await get("교육부 robots.txt", "https://www.moe.go.kr/robots.txt");
+          const moe = await get("교육부 보도자료 목록", "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe&page=1");
+          const moeRows = (moe.match(/goView\('294'/g) || []).length;
+          await get("IRIS robots.txt", "https://www.iris.go.kr/robots.txt");
+          const iris = await get("IRIS 공고 목록", "https://www.iris.go.kr/contents/retrieveBsnsAncmBtinSituList.do", {
+            method: "POST",
+            body: new URLSearchParams({ ancmPrg: "ancmIng", pageIndex: "1" }),
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          });
+          let irisRows = 0, firstId = "";
+          try { const j = JSON.parse(iris); irisRows = (j.listBsnsAncmBtinSitu || []).length; firstId = j.listBsnsAncmBtinSitu?.[0]?.ancmId || ""; } catch {}
+          let detailOk = false;
+          if (firstId) {
+            const d = await get("IRIS 공고 상세", `https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=${firstId}`);
+            detailOk = d.includes("se-contents") || d.includes("공고문");
+          }
+          log("");
+          log(`- 교육부 보도자료 목록에서 읽은 글: **${moeRows}건**`);
+          log(`- IRIS 공고 목록에서 읽은 공고: **${irisRows}건**`);
+          log(`- IRIS 공고 상세 본문: **${detailOk ? "읽음" : "못 읽음"}**`);
+          const ok = moeRows > 0 && irisRows > 0 && detailOk && failed === 0;
+          log("");
+          log(ok ? "## 결과: 성공 — GitHub 서버에서 수집 가능" : "## 결과: 실패 — 위 표에서 실패한 항목을 확인하세요");
+          const fs = await import("node:fs");
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          process.exit(ok ? 0 : 1);
+          EOF
+          node probe.mjs
