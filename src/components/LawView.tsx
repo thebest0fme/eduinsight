@@ -3,7 +3,7 @@ import { useState } from "react";
 import { OTHER_SOURCES, QUICK_LAWS, WORK_TOPICS, type LawEntry } from "@/config/laws";
 import { LINKS, lawUrl } from "@/lib/links";
 import type { SourceState } from "@/lib/types";
-import { Ext, getJson, Icon, Notice, StateTag, useCopy } from "./ui";
+import { Explain, Ext, getJson, Icon, Notice, StateTag, useCopy } from "./ui";
 import { usePrefs } from "./prefs";
 
 interface Hit { target: string; title: string; kind?: string; agency?: string; promulgatedAt?: string; effectiveAt?: string; status?: string; caseNo?: string; url: string }
@@ -28,8 +28,8 @@ export default function LawView() {
 
   return (
     <>
-      {(keyMissing || !res) && <Notice title="공식 API 연결 상태 확인">국가법령정보 Open API 인증키(LAW_API_OC)가 없으면 조문 본문·시행일·현행 여부를 이 화면에서 보여주지 않고, 업무 주제와 관련 법령을 규칙으로 연결한 뒤 공식 원문으로 안내합니다.</Notice>}
-      {err && <Notice title="오류">{err}</Notice>}
+      {(keyMissing || !res) && <Explain summary="법령 검색 방식 보기">국가법령정보 Open API 인증키(LAW_API_OC)가 없으면 조문 본문·시행일·현행 여부를 이 화면에서 보여주지 않고, 업무 주제와 관련 법령을 규칙으로 연결한 뒤 공식 원문으로 안내합니다.</Explain>}
+      {err && <Notice tone="err" title="오류">{err}</Notice>}
       <form className="bar" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <input className="in grow" placeholder="법령명·사건번호·업무 주제 (예: 마이크로디그리, 국외출장)" value={q} onChange={(e) => setQ(e.target.value)} aria-label="법령 검색" />
         <select className="in" value={target} onChange={(e) => { setTarget(e.target.value); if (q) run(q, e.target.value); }} aria-label="자료 유형">{TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>

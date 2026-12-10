@@ -3,7 +3,7 @@ import { useState } from "react";
 import { STAT_TOPICS } from "@/config/stats";
 import { dataGoSearchUrl, kosisSearchUrl } from "@/lib/links";
 import type { SourceState } from "@/lib/types";
-import { Ext, getJson, Icon, Notice, StateTag, useCopy } from "./ui";
+import { Explain, Ext, getJson, Icon, Notice, StateTag, useCopy } from "./ui";
 import { usePrefs } from "./prefs";
 
 interface Topic { name: string; reason: string; indicators: string[]; sources: { id: string; name: string; type: string; url: string; searchLinked: boolean }[] }
@@ -26,8 +26,8 @@ export default function StatsView() {
 
   return (
     <>
-      <Notice title="규칙 기반 추천">생성형 AI가 질문을 이해해 답하는 방식이 아니라 주제 사전과 키워드로 연구주제를 찾습니다. 통계표 이름과 수치는 KOSIS Open API로 실제 존재가 확인된 것만 표시합니다.</Notice>
-      {err && <Notice title="오류">{err}</Notice>}
+      <Explain summary="추천 방식 보기">생성형 AI가 질문을 이해해 답하는 방식이 아니라 주제 사전과 키워드로 연구주제를 찾습니다. 통계표 이름과 수치는 KOSIS Open API로 실제 존재가 확인된 것만 표시합니다.</Explain>
+      {err && <Notice tone="err" title="오류">{err}</Notice>}
       <form className="bar" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <input className="in grow" placeholder="문장이나 키워드 (예: 학령인구 감소에 따른 대학 입학자원 변화)" value={q} onChange={(e) => setQ(e.target.value)} aria-label="통계 검색" />
         <button className="ib pri" disabled={busy}><Icon n="search" />{busy ? "검색 중…" : "추천 받기"}</button>

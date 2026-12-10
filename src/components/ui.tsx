@@ -37,9 +37,19 @@ export function StateTag({ s }: { s: SourceState }) {
   return <span className={`tag ${STATE_CLASS[s]}`}>{STATE_LABEL[s]}</span>;
 }
 
-export function Notice({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="notice" role="note"><Icon n="alert" /><div><b>{title}</b> · {children}</div></div>;
+/** 상태 안내. tone: info(기본·중립) / warn(최근 자료·DEMO 등 주의) / err(오류) */
+export function Notice({ title, children, tone = "info" }: { title: string; children: ReactNode; tone?: "info" | "warn" | "err" }) {
+  return <div className={`notice${tone === "info" ? "" : " " + tone}`} role={tone === "err" ? "alert" : "note"}><Icon n="alert" /><div><b>{title}</b>&nbsp;&nbsp;{children}</div></div>;
 }
+
+/** 수집·판단 기준처럼 긴 설명: 접어 두고 필요할 때 펼친다 */
+export function Explain({ summary = "수집·판단 기준 보기", children }: { summary?: string; children: ReactNode }) {
+  return <details className="explain"><summary>{summary}</summary><div>{children}</div></details>;
+}
+
+/** 자료 상태에 맞는 안내 톤 */
+export const toneOf = (state?: string): "info" | "warn" | "err" =>
+  state === "error" || state === "quota_exceeded" ? "err" : state === "stale" || state === "key_required" || state === "approval_required" ? "warn" : "info";
 
 export function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {

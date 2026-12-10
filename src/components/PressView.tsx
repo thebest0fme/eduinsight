@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { NewsResult, PressRelease, SourceState } from "@/lib/types";
 import { extract } from "@/lib/text/keywords";
 import { LINKS, naverNewsUrl } from "@/lib/links";
-import { Ext, getJson, Highlight, Icon, Notice, StateTag, useCopy, useToast } from "./ui";
+import { toneOf, Ext, getJson, Highlight, Icon, Notice, StateTag, useCopy, useToast } from "./ui";
 import { usePrefs } from "./prefs";
 
 interface Listing { state: SourceState; mode: "demo" | "live"; items: PressRelease[]; message: string; collectedAt?: string }
@@ -52,9 +52,9 @@ export default function PressView() {
 
   return (
     <>
-      {data?.mode === "demo" && <Notice title="DEMO 예시 자료">DATA_MODE=demo 로 실행 중이라 예시 목록을 보여줍니다(실제 자료 아님).</Notice>}
-      {data?.mode === "live" && data.state !== "ok" && <Notice title={data.state === "collecting" ? "데이터 수집 중" : data.state === "stale" ? "최근 수집 데이터 표시 중" : "외부 서비스 오류"}>{data.message} 원문은 <Ext href={LINKS.moePress}>교육부 보도자료 게시판</Ext>에서도 볼 수 있습니다.</Notice>}
-      {err && <Notice title="외부 서비스 오류">{err}</Notice>}
+      {data?.mode === "demo" && <Notice tone="warn" title="DEMO 예시 자료">DATA_MODE=demo 로 실행 중이라 예시 목록을 보여줍니다(실제 자료 아님).</Notice>}
+      {data?.mode === "live" && data.state !== "ok" && <Notice tone={toneOf(data.state)} title={data.state === "collecting" ? "데이터 수집 중" : data.state === "stale" ? "최근 수집 데이터 표시 중" : "외부 서비스 오류"}>{data.message} 원문은 <Ext href={LINKS.moePress}>교육부 보도자료 게시판</Ext>에서도 볼 수 있습니다.</Notice>}
+      {err && <Notice tone="err" title="외부 서비스 오류">{err}</Notice>}
       <div className="bar">
         <input className="in grow" placeholder="제목·본문 키워드 검색" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => addRecent(q)} aria-label="보도자료 검색" />
         <input className="in" type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="시작일" />

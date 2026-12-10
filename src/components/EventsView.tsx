@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FLAGSHIP, REGIONS, TOPICS } from "@/config/univEvents";
 import type { SourceState } from "@/lib/types";
-import { dday, Drawer, Ext, getJson, Highlight, Icon, Notice, StateTag, toCsv, useCopy, useToast } from "./ui";
+import { Explain, toneOf, dday, Drawer, Ext, getJson, Highlight, Icon, Notice, StateTag, toCsv, useCopy, useToast } from "./ui";
 import { usePrefs } from "./prefs";
 
 type Openness = "외부 공개" | "확인 필요" | "학내 대상";
@@ -69,9 +69,9 @@ export default function EventsView() {
 
   return (
     <>
-      <Notice title="찾는 방식">전국 4년제 대학(대교협 회원대학)의 공지·행사 게시판과 교수학습센터·교육혁신원 등 교육혁신 담당 부서 게시판, 그리고 한국대학교육협의회·한국사학진흥재단·한국교양기초교육원 등 협의체 게시판에서 <b>교육혁신·대학혁신(행정혁신 포함)</b>을 다루는 외부 공개 행사를 찾습니다. 제목에 행사 형태(포럼·컨퍼런스·워크숍·세미나·성과공유회·페어 등)와 주제(수업·교수법 혁신, 교육과정 혁신, 교육혁신·대학혁신, 대학행정 혁신)가 모두 있어야 하며, 조직명은 기준으로 쓰지 않습니다. <b>제외:</b> 대상이 그 학교 구성원으로 한정된 행사, 학내 시상·기념 행사, AI 등 역량 함양 교육(자격·활용 교육·실습), 학생 대상 프로그램. 본문에 “누구나”, “타 대학”, “관심 있는 교수” 같은 문구가 있으면 “외부 공개”, 근거가 없으면 “확인 필요”로 표시합니다.</Notice>
-      {r && r.state !== "ok" && <Notice title={r.state === "collecting" ? "데이터 수집 중" : r.state === "stale" ? "최근 수집 데이터 표시 중" : "안내"}>{r.message}</Notice>}
-      {err && <Notice title="오류">{err}</Notice>}
+      <Explain>전국 4년제 대학(대교협 회원대학)의 공지·행사 게시판과 교수학습센터·교육혁신원 등 교육혁신 담당 부서 게시판, 그리고 한국대학교육협의회·한국사학진흥재단·한국교양기초교육원 등 협의체 게시판에서 <b>교육혁신·대학혁신(행정혁신 포함)</b>을 다루는 외부 공개 행사를 찾습니다. 제목에 행사 형태(포럼·컨퍼런스·워크숍·세미나·성과공유회·페어 등)와 주제(수업·교수법 혁신, 교육과정 혁신, 교육혁신·대학혁신, 대학행정 혁신)가 모두 있어야 하며, 조직명은 기준으로 쓰지 않습니다. <b>제외:</b> 대상이 그 학교 구성원으로 한정된 행사, 학내 시상·기념 행사, AI 등 역량 함양 교육(자격·활용 교육·실습), 학생 대상 프로그램. 본문에 “누구나”, “타 대학”, “관심 있는 교수” 같은 문구가 있으면 “외부 공개”, 근거가 없으면 “확인 필요”로 표시합니다.</Explain>
+      {r && r.state !== "ok" && <Notice tone={toneOf(r.state)} title={r.state === "collecting" ? "데이터 수집 중" : r.state === "stale" ? "최근 수집 데이터 표시 중" : "안내"}>{r.message}</Notice>}
+      {err && <Notice tone="err" title="오류">{err}</Notice>}
 
       <div className="counts">
         {(["외부 공개", "확인 필요"] as Openness[]).map((o) => (

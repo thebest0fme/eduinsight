@@ -13,8 +13,8 @@ export default function StatusView() {
   useEffect(() => { load(); }, []);
   return (
     <>
-      {err && <Notice title="오류">{err}</Notice>}
-      {r?.dataMode === "demo" && <Notice title="DEMO 모드">DATA_MODE=demo: 수집기가 없는 메뉴에 예시 자료가 표시됩니다. 운영 시 DATA_MODE=live로 바꾸면 예시 자료가 사라지고 실제 자료만 표시됩니다.</Notice>}
+      {err && <Notice tone="err" title="오류">{err}</Notice>}
+      {r?.dataMode === "demo" && <Notice tone="warn" title="DEMO 모드">DATA_MODE=demo: 수집기가 없는 메뉴에 예시 자료가 표시됩니다. 운영 시 DATA_MODE=live로 바꾸면 예시 자료가 사라지고 실제 자료만 표시됩니다.</Notice>}
       <section className="panel">
         <div className="ph"><h2>데이터 출처별 연결 상태</h2>{r && <span className="note">확인 {new Date(r.checkedAt).toLocaleString("ko-KR")} · 뉴스 모드 {r.newsProvider}</span>}<button className="ib" onClick={load}><Icon n="refresh" />새로고침</button></div>
         <div className="scroll"><table className="stack">

@@ -49,7 +49,8 @@ export const TOPIC_MAP: { pattern: RegExp; laws: string[] }[] = [
 export const WORK_TOPICS = ["마이크로디그리", "성인학습자", "비학위과정", "학점 인정", "교육과정 운영", "연구비 집행", "생성형 AI 구독료", "국외출장", "공무원 여비", "대학 회계", "개인정보 보호", "저작권"];
 
 export const OTHER_SOURCES = [
-  { type: "판례", org: "대한민국 법원 종합법률정보", url: "https://glaw.scourt.go.kr/" },
+  // 2026-12-10 확인: 종합법률정보(glaw.scourt.go.kr)는 폐쇄되어 사법정보공개포털로 통합(판례·판결서·규칙/예규/선례 통합검색)
+  { type: "판례·판결서", org: "대한민국 법원 사법정보공개포털", url: "https://portal.scourt.go.kr/pgp/index.on" },
   { type: "헌법재판소 결정례", org: "헌법재판소", url: "https://www.ccourt.go.kr/" },
   { type: "법령해석례", org: "법제처", url: "https://www.moleg.go.kr/" },
   { type: "행정규칙·고시", org: "국가법령정보센터", url: "https://www.law.go.kr/" },

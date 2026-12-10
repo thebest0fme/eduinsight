@@ -6,7 +6,7 @@ import type { Announcement, SourceState } from "@/lib/types";
 import { LINKS } from "@/lib/links";
 import AnalysisView from "./AnalysisView";
 import { IS_STATIC } from "@/lib/staticApi";
-import { dday, Drawer, Ext, getJson, Highlight, Icon, Notice, StateTag, toCsv, useCopy, useToast } from "./ui";
+import { Explain, toneOf, dday, Drawer, Ext, getJson, Highlight, Icon, Notice, StateTag, toCsv, useCopy, useToast } from "./ui";
 import { usePrefs } from "./prefs";
 
 interface Review { state: string; confirmedOrg?: string; confirmedAt?: string; basis?: string; document?: string; updatedAt: string }
@@ -57,10 +57,10 @@ export default function AnnView({ src }: { src: "iris" | "nrf" }) {
 
   return (
     <>
-      {data?.mode === "demo" && <Notice title="DEMO 테스트용 가상 사례">DATA_MODE=demo 로 실행 중입니다. 아래 목록은 분류 엔진 검증용 가상 사례이며 실제 공고가 아닙니다.</Notice>}
-      {data?.mode === "live" && data.state !== "ok" && <Notice title={data.state === "collecting" ? "데이터 수집 중" : data.state === "stale" ? "최근 수집 데이터 표시 중" : "외부 서비스 오류"}>{data.message}</Notice>}
-      {data?.mode === "live" && <Notice title="수집 범위">IRIS의 접수중·접수예정 공고를 수집합니다{src === "nrf" ? " (이 메뉴는 전문기관이 한국연구재단인 공고만)" : ""}. 신청 자격은 공고 본문에서 찾은 문구로 분류하며, 첨부 공고문에만 있는 경우 “원문 확인 필요”로 표시합니다.{src === "nrf" && <> 학술연구·대학재정지원 등 IRIS에 올라오지 않는 공고는 <Ext href={off.url}>한국연구재단 홈페이지</Ext>에서 확인하세요(홈페이지는 자동 수집을 허용하지 않습니다).</>}</Notice>}
-      {err && <Notice title="외부 서비스 오류">{err}</Notice>}
+      {data?.mode === "demo" && <Notice tone="warn" title="DEMO 테스트용 가상 사례">DATA_MODE=demo 로 실행 중입니다. 아래 목록은 분류 엔진 검증용 가상 사례이며 실제 공고가 아닙니다.</Notice>}
+      {data?.mode === "live" && data.state !== "ok" && <Notice tone={toneOf(data.state)} title={data.state === "collecting" ? "데이터 수집 중" : data.state === "stale" ? "최근 수집 데이터 표시 중" : "외부 서비스 오류"}>{data.message}</Notice>}
+      {data?.mode === "live" && <Explain summary="수집 범위 보기">IRIS의 접수중·접수예정 공고를 수집합니다{src === "nrf" ? " (이 메뉴는 전문기관이 한국연구재단인 공고만)" : ""}. 신청 자격은 공고 본문에서 찾은 문구로 분류하며, 첨부 공고문에만 있는 경우 “원문 확인 필요”로 표시합니다.{src === "nrf" && <> 학술연구·대학재정지원 등 IRIS에 올라오지 않는 공고는 <Ext href={off.url}>한국연구재단 홈페이지</Ext>에서 확인하세요(홈페이지는 자동 수집을 허용하지 않습니다).</>}</Explain>}
+      {err && <Notice tone="err" title="외부 서비스 오류">{err}</Notice>}
       <div className="counts">
         <button className={`cnt${tab === 0 ? " on" : ""}`} onClick={() => setTab(0)}><b>{base.length}</b><span>전체</span></button>
         {([1, 2, 3, 4, 5] as ClassNo[]).map((c) => <button key={c} className={`cnt${tab === c ? " on" : ""}`} onClick={() => setTab(c)}><b className={`t${c}`}>{base.filter((a) => a.analysis.classes.includes(c)).length}</b><span>{CLASS_LABEL[c]}</span></button>)}
@@ -80,7 +80,7 @@ export default function AnnView({ src }: { src: "iris" | "nrf" }) {
       <section className="panel">
         <ul className="list">
           {!data && !err && <li className="empty">불러오는 중…</li>}
-          {noTop && <li className="empty">원격대학 직접 참여 가능 사업이 없어 참여 자격 확인·협의 검토 사업을 먼저 표시합니다.</li>}
+          {noTop && <li className="hint">원격대학 직접 참여 가능 사업이 없어 참여 자격 확인·협의 검토 사업을 먼저 표시합니다.</li>}
           {data && !rows.length && <li className="empty">검색 결과 없음 · 상태를 “전체”로 바꾸거나 다른 분류를 선택하세요</li>}
           {rows.map((a) => (
             <li key={a.id} className="row" tabIndex={0} onClick={() => setOpen(a)} onKeyDown={(e) => e.key === "Enter" && setOpen(a)}>
