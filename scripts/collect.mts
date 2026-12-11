@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { collectMoe } from "@/server/collectors/moe";
 import { collectIris } from "@/server/collectors/iris";
+import { collectMoeBiz, moeBizStatus } from "@/server/collectors/moeBiz";
+import { withoutBizNotices } from "@/lib/engine/sameNotice";
 import { collectUnivEvents, type BoardResult, type UnivEvent } from "@/server/collectors/univEvents";
 import { UNCOVERED } from "@/config/univEvents";
 import { classifyEvent, keepEvent } from "@/lib/engine/events";
@@ -22,7 +24,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const now = new Date().toISOString();
 const write = (name: string, data: unknown) => fs.writeFileSync(path.join(OUT, name), JSON.stringify(data));
 
-type Kind = "moe" | "iris" | "univ";
+type Kind = "moe" | "moebiz" | "iris" | "univ";
 async function run<T extends { id: string }>(kind: Kind, fn: () => Promise<T[]>): Promise<{ fresh: T[] | null; error?: string }> {
   try {
     const items = await fn();
@@ -48,6 +50,7 @@ function listing<T>(kind: Kind, items: T[], error?: string) {
 }
 
 const moe = await run("moe", () => collectMoe(3, 30));
+const moebiz = await run("moebiz", () => collectMoeBiz(3, 30));
 const iris = await run("iris", () => collectIris(5, 40));
 
 // 대학 교육혁신 행사: 게시판별 성공·실패를 따로 기록(한 대학 실패가 전체 실패가 되지 않음)
@@ -71,18 +74,25 @@ write("univ-events.json", {
   uncovered: UNCOVERED,
 });
 
-// 보도자료: 최근 수집분 포함 누적 자료 중 최신 120건
-const press = getItems<PressRelease>("moe", 1000).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 120);
+// 교육부 사업공고: 누적 자료 중 최근 공고 순 (공모가 아닌 공지는 수집 단계에서 제외)
+const classifyAnn = <A extends Announcement>(a: A) => ({
+  ...a,
+  analysis: classify({ title: a.title, purpose: a.purpose, eligibility: a.eligibility, exclusion: a.exclusion, conditions: a.conditions, amended: a.amended }),
+  review: null,
+});
+const bizAll = getItems<Announcement>("moebiz", 1000).map((a) => ({ ...a, status: moeBizStatus(a.postedAt) })).sort((a, b) => b.postedAt.localeCompare(a.postedAt) || b.id.localeCompare(a.id)).slice(0, 120);
+write("announcements-moe.json", listing("moebiz", bizAll.map(classifyAnn), moebiz.error));
+
+// 보도자료: 최근 수집분 포함 누적 자료 중 최신 120건. 교육부 사업공고와 같은 공고를 알리는 글은 뺀다
+const pressAll = getItems<PressRelease>("moe", 1000).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+const press = withoutBizNotices(pressAll, bizAll).slice(0, 120);
+console.log(`[moe] 사업공고와 겹치는 보도자료 ${pressAll.length - withoutBizNotices(pressAll, bizAll).length}건 제외`);
 write("press.json", listing("moe", press, moe.error));
 
 // 공고: 오늘 수집에 성공했으면 오늘 목록(접수중·예정)만, 실패했으면 마지막 자료
 type Stored = Announcement & { bodyText?: string };
 const annBase: Stored[] = (iris.fresh as Stored[] | null) ?? getItems<Stored>("iris", 1000);
-const ann = annBase.map(({ bodyText: _b, ...a }) => ({
-  ...a,
-  analysis: classify({ title: a.title, purpose: a.purpose, eligibility: a.eligibility, exclusion: a.exclusion, conditions: a.conditions, amended: a.amended }),
-  review: null,
-}));
+const ann = annBase.map(({ bodyText: _b, ...a }) => classifyAnn(a));
 write("announcements-iris.json", listing("iris", ann, iris.error));
 write("announcements-nrf.json", listing("iris", ann.filter((a) => a.src === "nrf"), iris.error));
 
@@ -90,6 +100,7 @@ write("announcements-nrf.json", listing("iris", ann.filter((a) => a.src === "nrf
 const st = (kind: Kind, count: number, error?: string): SourceState => (error ? (count ? "stale" : "error") : "ok");
 const sources: SourceInfo[] = [
   { id: "moe", group: "press", name: "교육부 보도자료 (게시판 공개 페이지 수집)", state: st("moe", press.length, moe.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · ${press.length}건`, lastSuccessAt: getRun("moe").lastOk, lastError: moe.error },
+  { id: "moebiz", group: "announcement", name: "교육부 사업공고 (게시판 공개 페이지 수집)", state: st("moebiz", bizAll.length, moebiz.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · 공모 ${bizAll.length}건 · 공고문은 첨부(HWP)라 신청 자격은 원문 확인`, lastSuccessAt: getRun("moebiz").lastOk, lastError: moebiz.error },
   { id: "news:link", group: "news", name: "네이버 뉴스·빅카인즈 검색페이지 연결", state: "ok", live: false, envKeys: [], note: "검색어와 기간을 담아 공식 검색 화면으로 연결" },
   { id: "news:api", group: "news", name: "네이버 뉴스 API · 빅카인즈 API", state: "link_only", live: false, envKeys: [], note: "공개 사이트 버전에서는 사용하지 않음(인증키를 공개 저장소에 둘 수 없음)" },
   { id: "iris", group: "announcement", name: "IRIS 사업공고 (공개 화면 경로 수집, 한국연구재단 R&D 공고 포함)", state: st("iris", ann.length, iris.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · 접수중·예정 ${ann.length}건 · 공식 Open API 아님`, lastSuccessAt: getRun("iris").lastOk, lastError: iris.error },

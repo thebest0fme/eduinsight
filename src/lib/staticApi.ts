@@ -24,7 +24,10 @@ export async function staticApi(url: string, init?: RequestInit): Promise<unknow
   const q = (u.searchParams.get("q") ?? "").trim();
   switch (u.pathname) {
     case "/api/press": return file("press.json");
-    case "/api/announcements": return file(u.searchParams.get("src") === "nrf" ? "announcements-nrf.json" : "announcements-iris.json");
+    case "/api/announcements": {
+      const src = u.searchParams.get("src");
+      return file(src === "nrf" ? "announcements-nrf.json" : src === "moe" ? "announcements-moe.json" : "announcements-iris.json");
+    }
     case "/api/status": return file("status.json");
     case "/api/events": return file("univ-events.json");
     case "/api/news": {

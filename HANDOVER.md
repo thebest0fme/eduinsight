@@ -1,0 +1,79 @@
+# HANDOVER — 작업 인수인계
+
+새 세션은 이 문서부터 읽습니다. 작업 단위가 끝날 때마다 **3. 현재 상태**, **4. 배포 상태**, **7. 작업 로그**를 갱신합니다.
+근거 없이 추정한 내용은 적지 않고, 모르는 것은 "미확인"으로 둡니다.
+
+최종 갱신: 2026-12-11
+
+## 1. 세션 시작 체크리스트
+
+1. 이 문서 → [README.md](README.md)(실행·규칙 위치·배포) → [DATA_SOURCES.md](DATA_SOURCES.md)(수집 근거) 순서로 읽기
+2. `eduinsight/`(개발 폴더)와 `../github-upload/`(업로드용 복사본)를 비교해 미업로드 파일 확인 (4장 참고)
+3. 코드를 바꾸기 전 `AGENTS.md` 안내대로 `node_modules/next/dist/docs/` 확인 (Next.js 16.5, API가 학습 지식과 다를 수 있음)
+4. 검사: `npm run typecheck`, `npm test`, `npm run build`
+
+## 2. 환경 제약 (바꾸지 말 것)
+
+- 이 PC에는 **git이 없습니다.** 코드를 바꾸면 `../github-upload/` 폴더를 다시 만들고, GitHub 웹 화면(Upload files)으로 올리도록 안내합니다.
+  - 웹 업로드는 한 번에 100개 파일까지. 점으로 시작하는 폴더(`.github`)는 "Create new file"로 경로를 직접 입력
+  - 업로드 폴더에서 빼는 것: `node_modules`, `.next`, `data`, `public/data`, `tsconfig.tsbuildinfo`, `next-env.d.ts`, `AGENTS.md` (`.gitignore`와 같음)
+- 공개 저장소(`thebest0fme/eduinsight`)에 **인증키를 넣지 않습니다.** 인증키·기관 이용 승인 없이 되는 방식만 씁니다.
+- 사용자는 PC를 켜 두지 않습니다. 자동 갱신은 GitHub Actions에만 의존합니다.
+- 저장소 활동이 60일 동안 없으면 GitHub가 예약 실행을 멈춥니다.
+- 수집은 robots.txt 허용 경로만, 호스트별 초당 1회 이하, 첨부파일 다운로드 안 함.
+- 로컬 Node: v26.14.0 (요구 22.13 이상). Actions는 Node 24.
+
+## 3. 현재 상태
+
+| 기능 | 상태 | 근거 |
+|---|---|---|
+| 교육부 보도자료 수집·검색어 추출·네이버 뉴스 연결 | 완료, 배포됨 | 12-10 배포 성공(메모) |
+| IRIS·한국연구재단 공고 수집·분류 | 완료, 배포됨 | 〃 |
+| 대학 교육혁신 행사 (전국 4년제 + 협의체) | 완료, 배포 여부는 12-10 업로드분 기준 | 89개 대학·219개 게시판 연결, 104곳 미연결(사유 표시) |
+| **교육부 사업 공고 조회** (`/moebiz`) | 코드 완료·검증 완료, **미업로드** | 12-11 검증(7장) |
+| **보도자료에서 사업공고 중복 제외** (`sameNotice.ts`) | 코드 완료·검증 완료, **미업로드** | 12-11 검증 |
+| **화면 하단 제작자 정보** (`SITE.maker`) | 코드 완료, **미업로드** | 빌드 통과 |
+| `src/config/laws.ts` 수정 (12-11 09:45) | 업로드 폴더에는 반영됨, GitHub 업로드 여부 미확인 | 무엇을 바꿨는지 기록 없음 |
+| 뉴스·법령·KOSIS API 어댑터 | 구현, 실제 호출 미검증 | 인증키 없음 |
+| 첨부(PDF·HWP) 텍스트 추출, 법령 조문·연혁, 통계 수치·그래프 | 미착수 | README 1장 |
+
+## 4. 배포 상태
+
+- 공개 사이트: https://thebest0fme.github.io/eduinsight/
+- `.github/workflows/pages.yml`: 매일 07:00 KST에 수집 → 테스트 → 정적 빌드(`src/app/api` 삭제, `NEXT_PUBLIC_STATIC=1`) → Pages 배포. 수집 DB는 actions/cache로 이어받음. `main` 브랜치 push 때도 실행(`.md` 파일만 바뀐 경우 제외)
+- 업로드 폴더 갱신: 2026-12-11. `github-upload`는 `eduinsight`와 같음(90개 파일, 해시 비교로 확인). GitHub에 실제로 올렸는지는 사용자 확인 필요
+- 업로드할 파일: 아래 목록 + `src/config/laws.ts`(12-10 이후 업로드 여부 미확인이라 같이 올림)
+
+**GitHub에 올릴 파일 (2026-12-11 갱신분)**
+
+- 새 파일: `src/app/moebiz/page.tsx`, `src/lib/engine/sameNotice.ts`, `src/server/collectors/moeBiz.ts`, `HANDOVER.md`
+- 바뀐 파일: `scripts/collect.mts`, `src/server/collectors/moe.ts`, `src/server/sources/collections.ts`, `src/server/sources/registry.ts`, `src/lib/types.ts`, `src/lib/staticApi.ts`, `src/lib/links.ts`, `src/config/site.ts`, `src/components/Shell.tsx`, `src/components/ui.tsx`, `src/components/AnnView.tsx`, `src/app/globals.css`, `src/app/api/announcements/route.ts`, `src/app/api/collect/route.ts`
+
+공개 사이트의 사업공고 메뉴는 `public/data/announcements-moe.json`을 읽습니다. 이 파일은 업로드 후 첫 Actions 실행(`npm run collect`) 때 만들어집니다.
+
+## 5. 결정된 사용자 기준
+
+- **대학 교육혁신 행사:** 교육혁신·대학혁신(행정혁신 포함) 행사만. 예) 에듀테크 소프트랩 성과공유회, Edu-Fair, AI 시대의 대학행정, 교육혁신 특별포럼, 미래수업포럼. 조직명이 아니라 행사 형태 + 주제로 선별. 제외: 그 학교 구성원 대상, 학내 시상·기념, AI 등 역량 함양 교육, 학생 대상. 외부 공개는 본문 근거가 있을 때만 표시. 공개 판단 규칙을 바꾸면 `src/lib/engine/events.ts`의 `RULES_VERSION`을 1 올림.
+- **교육부 사업공고:** 공고문이 HWP 첨부로만 올라오고 첨부 다운로드는 robots.txt가 금지 → 신청 자격은 "원문 확인 필요". 마감일을 알 수 없어 게시 후 45일이 지나면 "마감"으로 추정(화면에 추정이라고 안내).
+- **보도자료 중복 제외:** 보도자료 제목에 공고·공모·모집·신청·접수가 있고, 사업공고와 14일 이내이며, 핵심 제목이 포함 관계이거나 글자쌍 유사도가 0.6 이상이면 보도자료 목록에서 뺌.
+
+## 6. 미해결 질문·확인 필요
+
+1. 협의체 3곳의 누리집 주소: 원격대학협의회, KACTL, 거점국립대총장협의회 (사용자에게 문의 중이었음)
+2. 12-11 변경분과 `laws.ts`를 GitHub에 올렸는지
+3. `moeBiz.ts`, `sameNotice.ts`에 단위 테스트가 없음 → 추가 여부
+4. 사업공고 분류 규칙 검토: "고등교육 평가·인증 인정기관 재지정 신청사실 공고"처럼 공모가 아닌 공고도 `CALL` 규칙(신청)에 걸려 수집됨
+5. 문서 갱신 필요: README 1장(12-09 기준, "메뉴 5개"), DATA_SOURCES의 대학 행사 행("서울·거점국립대 31개", 전국 확대 이전), IMPLEMENTATION_PLAN 3단계(IRIS 수집 완료인데 ⏳), NEXT_STEPS.md(12-09 기준 → 이 문서로 대체 가능)
+6. 작업 폴더 루트의 `index.html`(12-10 09:04)과 `github-test/probe.yml`(접속 시험용)을 계속 둘지
+
+## 7. 작업 로그
+
+- **2026-12-09** 기본 화면·분류 엔진·인증키 없는 수집기(교육부 보도자료, IRIS) 완성 (README·IMPLEMENTATION_PLAN 기준)
+- **2026-12-10** GitHub Pages 첫 배포 성공. 대학 교육혁신 행사 메뉴 추가 → 전국 4년제·협의체로 확대(`npm run discover`)
+- **2026-12-11 오전** (이전 세션, 컨텍스트 97%에서 압축 실패로 종료) 교육부 사업 공고 조회 메뉴, 보도자료 중복 제외, 하단 제작자 정보, `laws.ts` 수정
+- **2026-12-11 새 세션 검증 결과**
+  - `npm run typecheck` 통과, `npm test` 78개 통과, `npm run build` 통과(`/moebiz` 포함 22개 경로)
+  - 실제 교육부 사업공고 게시판 1쪽 수집(DB 복사본 사용): 공모 8건, 공고번호·첨부 이름 정상 추출(예: 교육부 공고 제2026-452호, 첨부 6개)
+  - 중복 제외: 저장된 보도자료 35건 중 2건 제외(첨단산업 특성화대학 재정지원, 부트캠프 운영계획), 오탐 없음
+  - 정적 모드 빌드(`NEXT_PUBLIC_STATIC=1`, API 제외)는 로컬에서 실행하지 않음 → Actions 첫 실행에서 확인 필요
+  - `github-upload` 폴더에 바뀐·새 파일 18개 복사, 두 폴더 일치 확인. GitHub 업로드는 사용자가 진행

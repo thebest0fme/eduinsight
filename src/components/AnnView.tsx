@@ -14,11 +14,12 @@ type Item = Announcement & { analysis: Analysis; review: Review | null };
 interface Listing { state: SourceState; mode: "demo" | "live"; items: Item[]; message: string; collectedAt?: string }
 
 const SRC = {
+  moe: { name: "교육부 사업공고", url: LINKS.moeBiz },
   iris: { name: "IRIS 범부처통합연구지원시스템", url: LINKS.iris },
   nrf: { name: "한국연구재단", url: LINKS.nrf },
 };
 
-export default function AnnView({ src }: { src: "iris" | "nrf" }) {
+export default function AnnView({ src }: { src: "iris" | "nrf" | "moe" }) {
   const off = SRC[src];
   const { p, isBm } = usePrefs();
   const copy = useCopy();
@@ -40,7 +41,7 @@ export default function AnnView({ src }: { src: "iris" | "nrf" }) {
   }, [data, load]);
   const refresh = async () => {
     try {
-      const r = await getJson<{ started: boolean; message: string }>("/api/collect?kind=iris", { method: "POST" });
+      const r = await getJson<{ started: boolean; message: string }>(`/api/collect?kind=${src === "moe" ? "moebiz" : "iris"}`, { method: "POST" });
       toast(r.message);
       if (r.started) setTimeout(load, 15000);
     } catch (e) { toast((e as Error).message); }
@@ -59,7 +60,8 @@ export default function AnnView({ src }: { src: "iris" | "nrf" }) {
     <>
       {data?.mode === "demo" && <Notice tone="warn" title="DEMO 테스트용 가상 사례">DATA_MODE=demo 로 실행 중입니다. 아래 목록은 분류 엔진 검증용 가상 사례이며 실제 공고가 아닙니다.</Notice>}
       {data?.mode === "live" && data.state !== "ok" && <Notice tone={toneOf(data.state)} title={data.state === "collecting" ? "데이터 수집 중" : data.state === "stale" ? "최근 수집 데이터 표시 중" : "외부 서비스 오류"}>{data.message}</Notice>}
-      {data?.mode === "live" && <Explain summary="수집 범위 보기">IRIS의 접수중·접수예정 공고를 수집합니다{src === "nrf" ? " (이 메뉴는 전문기관이 한국연구재단인 공고만)" : ""}. 신청 자격은 공고 본문에서 찾은 문구로 분류하며, 첨부 공고문에만 있는 경우 “원문 확인 필요”로 표시합니다.{src === "nrf" && <> 학술연구·대학재정지원 등 IRIS에 올라오지 않는 공고는 <Ext href={off.url}>한국연구재단 홈페이지</Ext>에서 확인하세요(홈페이지는 자동 수집을 허용하지 않습니다).</>}</Explain>}
+      {data?.mode === "live" && src === "moe" && <Explain summary="수집 범위 보기">교육부 누리집의 <Ext href={off.url}>사업공고 게시판</Ext>에서 공모·모집·신청 공고를 수집합니다(제재 처분·결과 발표 같은 공지는 제외). 교육부는 공고문을 첨부파일(HWP)로만 올리고 첨부 다운로드는 자동 수집이 허용되지 않아, 신청 자격·접수 기간은 모두 “원문 확인 필요”로 표시합니다. 게시 후 45일이 지난 공고는 “마감”으로 추정해 분류합니다.</Explain>}
+      {data?.mode === "live" && src !== "moe" && <Explain summary="수집 범위 보기">IRIS의 접수중·접수예정 공고를 수집합니다{src === "nrf" ? " (이 메뉴는 전문기관이 한국연구재단인 공고만)" : ""}. 신청 자격은 공고 본문에서 찾은 문구로 분류하며, 첨부 공고문에만 있는 경우 “원문 확인 필요”로 표시합니다.{src === "nrf" && <> 학술연구·대학재정지원 등 IRIS에 올라오지 않는 공고는 <Ext href={off.url}>한국연구재단 홈페이지</Ext>에서 확인하세요(홈페이지는 자동 수집을 허용하지 않습니다).</>}</Explain>}
       {err && <Notice tone="err" title="외부 서비스 오류">{err}</Notice>}
       <div className="counts">
         <button className={`cnt${tab === 0 ? " on" : ""}`} onClick={() => setTab(0)}><b>{base.length}</b><span>전체</span></button>
@@ -118,6 +120,7 @@ function AnnDrawer({ a, off, onClose, onSaved }: { a: Item; off: { name: string;
         <dt>접수</dt><dd>{a.startAt} ~ {a.endAt} {a.endTime || "(마감 시각 원문 확인)"} ({a.status === "공고예정" ? "접수 전" : a.endAt ? dday(a.endAt) : "원문 확인"})</dd>
         <dt>지원규모</dt><dd>{a.scale || "원문 확인 필요"}</dd><dt>사업기간</dt><dd>{a.period || "원문 확인 필요"}</dd>
         <dt>담당부서·문의처</dt><dd>{a.contact || "원문 확인 필요"}</dd>
+        {a.attachments && a.attachments.length > 0 && <><dt>첨부 공고문</dt><dd><ul style={{ margin: 0, paddingLeft: 16 }}>{a.attachments.map((f) => <li key={f.name}>{f.name}</li>)}</ul><span className="note">첨부파일은 원문 페이지에서 받으세요.</span></dd></>}
       </>} />
       {a.review && (
         <div className="sec"><h3>관리자 검토 기록</h3><div className="fact"><small>{a.review.updatedAt.slice(0, 10)} 기록</small>

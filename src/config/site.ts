@@ -3,6 +3,8 @@ export const SITE = {
   name: "EduInsight",
   subtitle: "교육정책·연구정보 통합 플랫폼",
   logoText: "E",
+  /** 모든 화면 하단에 표시되는 제작자 정보 */
+  maker: "한국방송통신대학교 양은경",
 };
 
 export const DEFAULT_KEYWORDS = [
@@ -12,4 +14,4 @@ export const DEFAULT_KEYWORDS = [
 ];
 
 /** 권장 초기 갱신 주기(분) — 기획서 13-3 */
-export const REFRESH_MINUTES = { moe: 60, iris: 60, univ: 360 };
+export const REFRESH_MINUTES = { moe: 60, moebiz: 60, iris: 60, univ: 360 };

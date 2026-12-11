@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const src = param(new URL(req.url), "src");
-  if (src !== "iris" && src !== "nrf") return fail("src는 iris 또는 nrf");
+  if (src !== "iris" && src !== "nrf" && src !== "moe") return fail("src는 moe, nrf, iris 중 하나");
   const r = await listAnnouncements(src);
   const weights = getSetting<Record<string, number> | undefined>("fitWeights", undefined);
   const reviews = getReviews(r.items.map((a) => a.id));

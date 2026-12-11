@@ -61,7 +61,9 @@ export type AnnStatus = "공고예정" | "공고중" | "마감";
 
 export interface Announcement extends Provenance {
   id: string;
-  src: "iris" | "nrf";
+  src: "iris" | "nrf" | "moe";
+  /** 공고 원문 첨부파일 이름 (교육부 사업공고처럼 본문 없이 첨부로만 공고하는 경우) */
+  attachments?: { type: string; name: string }[];
   title: string;
   purpose: string;
   ministry: string;

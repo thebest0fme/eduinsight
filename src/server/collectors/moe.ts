@@ -10,16 +10,19 @@ import { getItem } from "../db";
  * - 게시판 HTML 구조가 바뀌면 파싱이 실패하며, 그때는 "외부 서비스 오류"로 표시된다
  */
 const BASE = "https://www.moe.go.kr";
-export const moeListUrl = (page: number) => `${BASE}/boardCnts/listRenew.do?boardID=294&m=020402&s=moe&page=${page}`;
-export const moeViewUrl = (seq: string) => `${BASE}/boardCnts/viewRenew.do?boardID=294&boardSeq=${seq}&lev=0&statusYN=W&page=1&s=moe&m=020402&opType=N`;
+/** 교육부 게시판: 보도자료(boardID 294, 메뉴 020402), 사업공고(boardID 72761, 메뉴 020502) */
+export const MOE_BOARDS = { press: { id: "294", m: "020402" }, biz: { id: "72761", m: "020502" } } as const;
+type MoeBoard = { id: string; m: string };
+export const moeListUrl = (page: number, b: MoeBoard = MOE_BOARDS.press) => `${BASE}/boardCnts/listRenew.do?boardID=${b.id}&m=${b.m}&s=moe&page=${page}`;
+export const moeViewUrl = (seq: string, b: MoeBoard = MOE_BOARDS.press) => `${BASE}/boardCnts/viewRenew.do?boardID=${b.id}&boardSeq=${seq}&lev=0&statusYN=W&page=1&s=moe&m=${b.m}&opType=N`;
 
 export interface MoeRow { seq: string; title: string; dept: string; date: string }
 
-export function parseMoeList(html: string): MoeRow[] {
+export function parseMoeList(html: string, boardId: string = MOE_BOARDS.press.id): MoeRow[] {
   const tbody = html.slice(html.indexOf("<tbody"), html.indexOf("</tbody>"));
   const rows: MoeRow[] = [];
   for (const tr of tbody.split(/<tr[\s>]/).slice(1)) {
-    const seq = tr.match(/goView\(\s*'294'\s*,\s*'(\d+)'/)?.[1];
+    const seq = tr.match(new RegExp(`goView\\(\\s*'${boardId}'\\s*,\\s*'(\\d+)'`))?.[1];
     const title = tr.match(/<a[^>]*title="([^"]*)"/)?.[1];
     const tds = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => htmlToText(m[1]));
     const date = tds.find((t) => /^\d{4}-\d{2}-\d{2}$/.test(t));
@@ -37,7 +40,8 @@ export function parseMoeDetail(html: string, title: string): MoeDetail {
   const norm = (s: string) => s.replace(/\s+/g, "");
   const sentences = htmlToText(body).split("\n").map((s) => s.trim())
     .filter((s) => s.length >= 15 && norm(s) !== norm(title)).slice(0, 4);
-  const attachments = [...html.matchAll(/<li>\s*<span>([^<]+?)\s*\[\s*[\d.,]+\s*[KMG]?B\s*\]\s*<\/span>/g)]
+  // 첨부 목록: 보도자료는 <li><span>파일명 [크기]</span>, 사업공고는 <li>파일명 [크기]<a ...> 형태
+  const attachments = [...html.matchAll(/<li>\s*(?:<span>)?\s*([^<\[]*?[^<\s][^<]*?)\s*\[\s*[\d.,]+\s*[KMG]?B\s*\]/g)]
     .map((m) => decodeEntities(m[1]).trim())
     .map((name) => ({ name, type: (name.match(/\.([a-z0-9]+)$/i)?.[1] ?? "파일").toUpperCase() }));
   const license = /공공누리/.test(html) ? (html.match(/alt='출처표시_공공누리[^']*'/) ? "공공누리 제1유형(출처표시)" : "공공누리") : undefined;

@@ -7,6 +7,7 @@ const enc = encodeURIComponent;
 export const LINKS = {
   moeHome: "https://www.moe.go.kr/",
   moePress: "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&page=1&s=moe",
+  moeBiz: "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=72761&m=020502&s=moe",
   bigkinds: "https://www.bigkinds.or.kr/",
   iris: "https://www.iris.go.kr/contents/retrieveBsnsAncmListView.do",
   nrf: "https://www.nrf.re.kr/",
