@@ -51,16 +51,38 @@ export function classifyEvent(title: string, body = ""): EventClass {
  */
 export const RULES_VERSION = 4;
 
-/** 저장된 자료를 화면에 내보낼 때도 같은 제외 기준을 적용한다(이전 수집분 포함) */
-export function keepEvent(e: { title: string; openness: Openness; openEvidence: string[]; rulesVersion?: number }): boolean {
+/**
+ * 저장된 자료를 화면에 내보낼 때도 같은 제외 기준을 적용한다(이전 수집분 포함)
+ * @param candidates true면 기본 주제에 안 맞는 행사(주제어 후보)도 남긴다. 화면의 "내 주제어"로 찾을 때 쓴다
+ */
+export function keepEvent(e: { title: string; openness: Openness; openEvidence: string[]; rulesVersion?: number }, candidates = false): boolean {
   if ((e.rulesVersion ?? 0) !== RULES_VERSION) return false;
   if (e.openness === "학내 대상") return false;
   const t = classifyEvent(e.title);
   // 시상·기념, 정기 교수법 연수는 저장된 본문 근거(openEvidence)로 다시 판단
   if (t.excluded && !/^학내 (시상|교원 연수)/.test(t.excluded)) return false;
-  if (!t.types.length || !t.topics.length) return false; // 규칙이 바뀌면 이전 수집분에도 다시 적용
+  if (!t.types.length) return false; // 규칙이 바뀌면 이전 수집분에도 다시 적용
+  if (!t.topics.length && !candidates) return false;
   if ((CEREMONY.test(e.title) || ROUTINE_FD.test(e.title)) && !e.openEvidence.length) return false;
   return true;
+}
+
+/**
+ * 이용자가 추가한 주제어("내 주제어")를 비교용 조각으로 나눈다.
+ * 띄어쓰기·대소문자·문장부호는 무시하고, "유연한"→"유연", "디지털화"→"디지털"처럼 흔한 끝말은 뗀다.
+ * 조각이 여러 개면 모두 들어 있어야 맞는 것으로 본다: "유연한 교육과정" ↔ "교육과정 유연화 포럼"
+ */
+const norm = (s: string) => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+export function keywordTerms(kw: string): string[] {
+  return kw.split(/[\s,·/]+/).map(norm)
+    .map((w) => (/[가-힣]$/.test(w) && w.length >= 3 ? w.replace(/(적인|하는|한|화|적|의|을|를|과|와)$/, "") : w))
+    .filter((w) => w.length >= 2);
+}
+export function matchesKeyword(text: string, kw: string): boolean {
+  const terms = keywordTerms(kw);
+  if (!terms.length) return false;
+  const t = norm(text);
+  return terms.every((x) => t.includes(x));
 }
 
 const STOP =/copyright|all rights reserved|개인정보\s*처리\s*방침|이메일\s*무단\s*수집|이전\s*글|다음\s*글|^목록$|관련\s*사이트|패밀리\s*사이트|주소\s*:|TEL\s*[:.]|우편번호/i;
@@ -89,7 +111,8 @@ export function coreBody(pageText: string, title: string): string {
 
 /** 같은 글이 번호·말머리만 달리 두 번 잡히는 것을 막기 위한 비교용 제목 */
 export function titleKey(title: string): string {
-  return title.replace(/^(\d+|공지|notice)\s+/i, "").replace(/^(\[[^\]]{1,20}\]\s*)+/, "").replace(/^[가-힣]{2,12}(대학교|대학)\s+/, "").replace(/\s+\d{1,3}$/, "").replace(/[\s「」『』<>()\[\]'"“”‘’·.,!?~-]/g, "").replace(/(개최|안내|알림|공지|행사)+$/, "").toLowerCase();
+  // 협의체가 옮겨 실을 때 붙이는 "○○대학교 ○○센터 " 머리도 뗀다 (대교협의 서울대 전공설계지원센터 행사 사례)
+  return title.replace(/^(\d+|공지|notice)\s+/i, "").replace(/^(\[[^\]]{1,20}\]\s*)+/, "").replace(/^[가-힣]{2,12}(대학교|대학)\s+([가-힣A-Za-z]{2,20}(센터|연구소|사업단|본부|원)\s+)?/, "").replace(/\s+\d{1,3}$/, "").replace(/[\s「」『』<>()\[\]'"“”‘’·.,!?~-]/g, "").replace(/(개최|안내|알림|공지|행사)+$/, "").toLowerCase();
 }
 
 /** 본문에서 일시·대상·장소 항목 주변을 짧게 발췌 (원문 전체를 옮기지 않음) */

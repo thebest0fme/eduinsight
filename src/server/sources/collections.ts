@@ -106,7 +106,8 @@ export async function listUnivEvents() {
   if (env.dataMode === "demo") return { state: "link_only" as SourceState, mode: "demo", items: [], message: "DATA_MODE=demo · 대학 행사는 실제 수집 시에만 표시", ...base };
   ensureFresh("univ");
   const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
-  const items = getItems<UnivEvent>("univ", 3000).filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e))
+  // 기본 주제가 없는 행사(topics 빈 배열)도 함께 보낸다: 화면에서 "내 주제어"로 찾을 때만 보인다
+  const items = getItems<UnivEvent>("univ", 5000).filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e, true))
     .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
     .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
   return { ...listing("univ", items), ...base };

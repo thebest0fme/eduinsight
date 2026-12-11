@@ -33,6 +33,8 @@
 | **교육부 사업 공고 조회** (`/moebiz`) | 코드 완료·검증 완료, **미업로드** | 12-11 검증(7장) |
 | **보도자료에서 사업공고 중복 제외** (`sameNotice.ts`) | 코드 완료·검증 완료, **미업로드** | 12-11 검증 |
 | **화면 하단 제작자 정보** (`SITE.maker`) | 코드 완료, **미업로드** | 빌드 통과 |
+| **행사: 전공설계·학사 유연화 주제 + 내 주제어** | 코드 완료·검증 완료, **미업로드** | 12-11 오후 검증(7장) |
+| **행사: 서울대 학부대학·전공설계지원센터 게시판 추가** | 〃 | Academic Advising Forum 수집 확인 |
 | `src/config/laws.ts` 수정 (12-11 09:45) | 업로드 폴더에는 반영됨, GitHub 업로드 여부 미확인 | 무엇을 바꿨는지 기록 없음 |
 | 뉴스·법령·KOSIS API 어댑터 | 구현, 실제 호출 미검증 | 인증키 없음 |
 | 첨부(PDF·HWP) 텍스트 추출, 법령 조문·연혁, 통계 수치·그래프 | 미착수 | README 1장 |
@@ -49,11 +51,16 @@
 - 새 파일: `src/app/moebiz/page.tsx`, `src/lib/engine/sameNotice.ts`, `src/server/collectors/moeBiz.ts`, `HANDOVER.md`
 - 바뀐 파일: `scripts/collect.mts`, `src/server/collectors/moe.ts`, `src/server/sources/collections.ts`, `src/server/sources/registry.ts`, `src/lib/types.ts`, `src/lib/staticApi.ts`, `src/lib/links.ts`, `src/config/site.ts`, `src/components/Shell.tsx`, `src/components/ui.tsx`, `src/components/AnnView.tsx`, `src/app/globals.css`, `src/app/api/announcements/route.ts`, `src/app/api/collect/route.ts`
 
+**2026-12-11 오후 추가 갱신분 (위 목록에 더해 올릴 것)**
+
+- 바뀐 파일: `README.md`, `HANDOVER.md`, `scripts/collect.mts`, `src/config/univEvents.ts`, `src/lib/engine/events.ts`, `src/server/collectors/univBoard.ts`, `src/server/collectors/univEvents.ts`, `src/server/sources/collections.ts`, `src/components/EventsView.tsx`, `src/components/prefs.tsx`, `src/components/ui.tsx`, `tests/events.test.ts`
+- 가장 쉬운 방법: `github-upload`의 `src`·`scripts`·`tests` 폴더와 `README.md`·`HANDOVER.md`를 한 번에 올림(약 80개, 100개 제한 안)
+
 공개 사이트의 사업공고 메뉴는 `public/data/announcements-moe.json`을 읽습니다. 이 파일은 업로드 후 첫 Actions 실행(`npm run collect`) 때 만들어집니다.
 
 ## 5. 결정된 사용자 기준
 
-- **대학 교육혁신 행사:** 교육혁신·대학혁신(행정혁신 포함) 행사만. 예) 에듀테크 소프트랩 성과공유회, Edu-Fair, AI 시대의 대학행정, 교육혁신 특별포럼, 미래수업포럼. 조직명이 아니라 행사 형태 + 주제로 선별. 제외: 그 학교 구성원 대상, 학내 시상·기념, AI 등 역량 함양 교육, 학생 대상. 외부 공개는 본문 근거가 있을 때만 표시. 공개 판단 규칙을 바꾸면 `src/lib/engine/events.ts`의 `RULES_VERSION`을 1 올림.
+- **대학 교육혁신 행사:** 교육혁신·대학혁신(행정혁신 포함) 행사. 2026-12-11부터 **전공설계·학사 유연화**(Academic Advising, 유연한 교육과정, 자율전공·무전공, 학생설계전공, 연계·연합전공, 융합교육)도 기본 주제. 그 밖의 주제는 이용자가 화면의 "내 주제어"로 각자 추가(브라우저 저장). 예) 에듀테크 소프트랩 성과공유회, Edu-Fair, AI 시대의 대학행정, 교육혁신 특별포럼, 미래수업포럼, 서울대 Academic Advising Forum. 조직명이 아니라 행사 형태 + 주제로 선별. 제외: 그 학교 구성원 대상, 학내 시상·기념, AI 등 역량 함양 교육, 학생 대상. 외부 공개는 본문 근거가 있을 때만 표시. 공개 판단 규칙을 바꾸면 `src/lib/engine/events.ts`의 `RULES_VERSION`을 1 올림.
 - **교육부 사업공고:** 공고문이 HWP 첨부로만 올라오고 첨부 다운로드는 robots.txt가 금지 → 신청 자격은 "원문 확인 필요". 마감일을 알 수 없어 게시 후 45일이 지나면 "마감"으로 추정(화면에 추정이라고 안내).
 - **보도자료 중복 제외:** 보도자료 제목에 공고·공모·모집·신청·접수가 있고, 사업공고와 14일 이내이며, 핵심 제목이 포함 관계이거나 글자쌍 유사도가 0.6 이상이면 보도자료 목록에서 뺌.
 
@@ -77,3 +84,9 @@
   - 중복 제외: 저장된 보도자료 35건 중 2건 제외(첨단산업 특성화대학 재정지원, 부트캠프 운영계획), 오탐 없음
   - 정적 모드 빌드(`NEXT_PUBLIC_STATIC=1`, API 제외)는 로컬에서 실행하지 않음 → Actions 첫 실행에서 확인 필요
   - `github-upload` 폴더에 바뀐·새 파일 18개 복사, 두 폴더 일치 확인. GitHub 업로드는 사용자가 진행
+- **2026-12-11 오후** 사용자 문의: 서울대 Academic Advising Forum(12/16)이 행사 목록에 없음
+  - 원인: ① 서울대는 본부 일반공지·입학처 게시판만 수집 중이었고 행사는 전공설계지원센터(advising.snu.ac.kr)·학부대학 게시판에만 게시 ② 주제 규칙에 Academic Advising이 없었음 ③ 그 게시판은 onclick(go_board_view)으로만 상세가 열려 상세 주소를 몰랐음
+  - 조치: 서울대 학부대학 공지사항·전공설계지원센터 공지를 `MANUAL_BOARDS`에 추가, 기본 주제 "전공설계·학사 유연화" 추가(무전공·자유전공은 교육과정 혁신에서 이 주제로 옮김), go_board_view 상세 주소 해석, 협의체가 "○○대학교 ○○센터" 머리를 붙여 옮겨 실은 글 중복 제거와 행사일 보완
+  - "내 주제어" 기능: 행사 형태가 있는 글은 기본 주제가 없어도 후보로 저장(`keepEvent(e, true)`), 화면에서 이용자가 추가한 주제어와 맞는 후보만 보여 줌(브라우저 저장, 공개 사이트에서도 동작). 후보 상세 조회는 게시판당 4건까지
+  - 검증: 타입 검사 통과, 테스트 85개 통과, 빌드 통과. 전체 게시판 실제 수집(230개 중 222개 접속, 28초): 기본 주제 14건 + 후보 142건, 서울대 포럼 1건(행사일 2026-12-16, 대교협 재게시분에서 보완). 개발 서버에서 주제어 추가·삭제·필터 동작 확인(8건 → 24건)
+  - 한계: 내 주제어는 제목에 행사 형태(포럼·세미나 등)가 있는 글만 찾음. "학술대회"처럼 넓은 말은 대학 홍보 기사도 함께 걸림. 서울대 교수학습개발센터(ctl.snu.ac.kr)는 접속 실패로 미추가, 서울대 SNU 캘린더는 목록을 1건만 읽어 미추가

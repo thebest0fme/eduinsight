@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { FLAGSHIP, REGIONS, TOPICS } from "@/config/univEvents";
+import { matchesKeyword } from "@/lib/engine/events";
 import type { SourceState } from "@/lib/types";
 import { Explain, toneOf, dday, Drawer, Ext, getJson, Highlight, Icon, Notice, StateTag, toCsv, useCopy, useToast } from "./ui";
 import { usePrefs } from "./prefs";
@@ -30,8 +31,13 @@ const OPEN_CLASS: Record<Openness, string> = { "외부 공개": "s-ok", "확인 
 const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
 const daysAgo = (n: number) => { const t = new Date(Date.now() - n * 864e5); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
 
+/** 행사에 맞는 내 주제어 (제목 + 본문 발췌에서 찾음) */
+const kwHits = (e: Ev, kws: string[]) => kws.filter((k) => matchesKeyword(`${e.title} ${e.excerpt ?? ""}`, k));
+/** 주제 필터 값: 기본 주제 이름 또는 "kw:" + 내 주제어 */
+const KW = "kw:";
+
 export default function EventsView() {
-  const { p, isBm } = usePrefs();
+  const { p, set, isBm } = usePrefs();
   const copy = useCopy();
   const toast = useToast();
   const [r, setR] = useState<Res | null>(null);
@@ -43,6 +49,19 @@ export default function EventsView() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"event" | "posted">("event");
   const [sel, setSel] = useState<Ev | null>(null);
+  const [kwIn, setKwIn] = useState("");
+  const myKw = p.eventKeywords ?? [];
+
+  const addKw = () => {
+    const parts = kwIn.split(",").map((s) => s.trim()).filter((s) => s.length >= 2 && !myKw.includes(s));
+    if (!parts.length) { toast("두 글자 이상 입력하세요(쉼표로 여러 개)"); return; }
+    set((x) => ({ ...x, eventKeywords: [...(x.eventKeywords ?? []), ...parts] }));
+    setKwIn("");
+  };
+  const removeKw = (k: string) => {
+    set((x) => ({ ...x, eventKeywords: (x.eventKeywords ?? []).filter((y) => y !== k) }));
+    if (topic === KW + k) setTopic("");
+  };
 
   const load = () => getJson<Res>("/api/events").then((d) => { setR(d); setErr(""); }).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
@@ -52,10 +71,14 @@ export default function EventsView() {
     return () => clearTimeout(t);
   }, [r]);
 
-  const base = useMemo(() => (r?.items ?? []).filter((e) =>
-    inRegion(e, region) && (!topic || e.topics.includes(topic)) &&
+  // 기본 주제에 맞는 행사 + 내 주제어에 맞는 행사(기본 주제 밖의 후보 포함)
+  const withKw = useMemo(() => (r?.items ?? []).map((e) => ({ ...e, kw: kwHits(e, myKw) }))
+    .filter((e) => e.topics.length > 0 || e.kw.length > 0), [r, myKw]);
+  const base = useMemo(() => withKw.filter((e) =>
+    inRegion(e, region) &&
+    (!topic || (topic.startsWith(KW) ? e.kw.includes(topic.slice(KW.length)) : e.topics.includes(topic))) &&
     (!q || (e.title + e.univ + (e.excerpt ?? "")).includes(q)) &&
-    (when === "all" || (e.eventDate ? e.eventDate >= today() : e.postedAt >= daysAgo(30)))), [r, region, topic, q, when]);
+    (when === "all" || (e.eventDate ? e.eventDate >= today() : e.postedAt >= daysAgo(30)))), [withKw, region, topic, q, when]);
   const rows = useMemo(() => base.filter((e) => open.has(e.openness)).sort((a, b) => sort === "posted"
     ? b.postedAt.localeCompare(a.postedAt)
     : (a.eventDate ?? "9999").localeCompare(b.eventDate ?? "9999") || b.postedAt.localeCompare(a.postedAt)), [base, open, sort]);
@@ -69,7 +92,7 @@ export default function EventsView() {
 
   return (
     <>
-      <Explain>전국 4년제 대학(대교협 회원대학)의 공지·행사 게시판과 교수학습센터·교육혁신원 등 교육혁신 담당 부서 게시판, 그리고 한국대학교육협의회·한국사학진흥재단·한국교양기초교육원 등 협의체 게시판에서 <b>교육혁신·대학혁신(행정혁신 포함)</b>을 다루는 외부 공개 행사를 찾습니다. 제목에 행사 형태(포럼·컨퍼런스·워크숍·세미나·성과공유회·페어 등)와 주제(수업·교수법 혁신, 교육과정 혁신, 교육혁신·대학혁신, 대학행정 혁신)가 모두 있어야 하며, 조직명은 기준으로 쓰지 않습니다. <b>제외:</b> 대상이 그 학교 구성원으로 한정된 행사, 학내 시상·기념 행사, AI 등 역량 함양 교육(자격·활용 교육·실습), 학생 대상 프로그램. 본문에 “누구나”, “타 대학”, “관심 있는 교수” 같은 문구가 있으면 “외부 공개”, 근거가 없으면 “확인 필요”로 표시합니다.</Explain>
+      <Explain>전국 4년제 대학(대교협 회원대학)의 공지·행사 게시판과 교수학습센터·교육혁신원 등 교육혁신 담당 부서 게시판, 그리고 한국대학교육협의회·한국사학진흥재단·한국교양기초교육원 등 협의체 게시판에서 <b>교육혁신·대학혁신(행정혁신 포함)</b>을 다루는 외부 공개 행사를 찾습니다. 제목에 행사 형태(포럼·컨퍼런스·워크숍·세미나·성과공유회·페어 등)와 주제(수업·교수법 혁신, 교육과정 혁신, 전공설계·학사 유연화, 교육혁신·대학혁신, 대학행정 혁신)가 모두 있어야 하며, 조직명은 기준으로 쓰지 않습니다. <b>내 주제어:</b> 기본 주제 밖의 행사도 주제어를 추가하면 함께 보입니다(제목·본문 발췌에서 찾음, 이 브라우저에만 저장). 주제어가 여러 단어면 모두 들어 있는 행사를 찾고, “유연한 교육과정”은 “교육과정 유연화”도 찾습니다. 단, 제목에 행사 형태가 있는 글만 대상입니다. <b>제외:</b> 대상이 그 학교 구성원으로 한정된 행사, 학내 시상·기념 행사, AI 등 역량 함양 교육(자격·활용 교육·실습), 학생 대상 프로그램. 본문에 “누구나”, “타 대학”, “관심 있는 교수” 같은 문구가 있으면 “외부 공개”, 근거가 없으면 “확인 필요”로 표시합니다.</Explain>
       {r && r.state !== "ok" && <Notice tone={toneOf(r.state)} title={r.state === "collecting" ? "데이터 수집 중" : r.state === "stale" ? "최근 수집 데이터 표시 중" : "안내"}>{r.message}</Notice>}
       {err && <Notice tone="err" title="오류">{err}</Notice>}
 
@@ -89,7 +112,7 @@ export default function EventsView() {
         </select>
         <select className="in" value={when} onChange={(e) => setWhen(e.target.value as "upcoming" | "all")} aria-label="기간"><option value="upcoming">다가오는 행사</option><option value="all">최근 120일 전체</option></select>
         <select className="in" value={sort} onChange={(e) => setSort(e.target.value as "event" | "posted")} aria-label="정렬"><option value="event">행사일 순</option><option value="posted">게시일 최신순</option></select>
-        <button className="ib" onClick={() => copy(toCsv([["대학", "게시판", "행사명", "게시일", "행사일", "공개 여부", "주제", "원문"], ...rows.map((e) => [e.univ, e.board, e.title, e.postedAt, e.eventDate ?? "", e.openness, e.topics.join("/"), e.url])]))}><Icon n="copy" />CSV 복사</button>
+        <button className="ib" onClick={() => copy(toCsv([["대학", "게시판", "행사명", "게시일", "행사일", "공개 여부", "주제", "내 주제어", "원문"], ...rows.map((e) => [e.univ, e.board, e.title, e.postedAt, e.eventDate ?? "", e.openness, e.topics.join("/"), e.kw.join("/"), e.url])]))}><Icon n="copy" />CSV 복사</button>
         <button className="ib" onClick={refresh}><Icon n="refresh" />새로고침</button>
         {r?.collectedAt && <span className="note">최근 수집 {new Date(r.collectedAt).toLocaleString("ko-KR")}</span>}
       </div>
@@ -97,6 +120,18 @@ export default function EventsView() {
         <button className={`chip${!topic ? " on" : ""}`} onClick={() => setTopic("")}>전체</button>
         {TOPICS.map((t) => <button key={t.name} className={`chip${topic === t.name ? " on" : ""}`} onClick={() => setTopic(topic === t.name ? "" : t.name)}>{t.name}</button>)}
       </div></div>
+      <div className="bar"><span className="note">내 주제어</span><div className="chips">
+        {myKw.map((k) => (
+          <span key={k} className={`chip${topic === KW + k ? " on" : ""}`}>
+            <button type="button" onClick={() => setTopic(topic === KW + k ? "" : KW + k)} style={{ all: "unset", cursor: "pointer" }}>{k}</button>
+            <button type="button" onClick={() => removeKw(k)} aria-label={`주제어 ${k} 삭제`} title="삭제" style={{ all: "unset", cursor: "pointer", opacity: .7 }}>×</button>
+          </span>
+        ))}
+        {!myKw.length && <span className="note">기본 주제 밖의 행사를 찾으려면 주제어를 추가하세요. 예) 학생 성공, 교양교육, 원격교육, 평생교육</span>}
+      </div>
+        <input className="in" style={{ width: 200 }} placeholder="주제어 추가 (쉼표로 여러 개)" value={kwIn} onChange={(e) => setKwIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addKw()} aria-label="주제어 추가" />
+        <button className="ib" onClick={addKw}><Icon n="plus" />추가</button>
+      </div>
 
       <section className="panel">
         <div className="ph"><h2>교육혁신 관련 행사</h2>{r && <StateTag s={r.state} />}<span className="note">{rows.length}건</span></div>
@@ -109,6 +144,7 @@ export default function EventsView() {
                 <span className={`tag ${OPEN_CLASS[e.openness]}`}>{e.openness}</span>
                 {e.types.map((t) => <span key={t} className="tag t4">{t}</span>)}
                 {e.topics.map((t) => <span key={t} className="tag t3">{t}</span>)}
+                {e.kw.map((k) => <span key={"kw" + k} className="tag t5">주제어: {k}</span>)}
               </div>
               <div className="rt">{isBm(e.id) && "★ "}<Highlight text={e.title} words={p.keywords} /></div>
               <div className="meta">

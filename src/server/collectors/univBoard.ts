@@ -38,6 +38,15 @@ function resolve(href: string | undefined, base: string): string | null {
 }
 
 /**
+ * 링크가 onclick으로만 열리는 게시판 중 주소 규칙이 알려진 것
+ * - go_board_view('7807'): 워드프레스 게시판 테마(서울대 학부대학·전공설계지원센터 등) → 사이트 주소/7807/
+ */
+function fromOnclick(onclick: string | undefined, base: string): string | null {
+  const id = onclick?.match(/go_board_view\(\s*['"]?(\d+)['"]?\s*\)/)?.[1];
+  return id ? new URL(`/${id}/`, base).href : null;
+}
+
+/**
  * 카드형 목록은 링크 안에 제목과 요약이 함께 들어 있다: 상태 표시·날짜만 있는 줄을 건너뛴 첫 줄을 제목으로 쓴다
  */
 const STATUS_LINE = /^(접수\s*중|접수\s*마감|마감|모집\s*중|진행\s*중|종료|예정|새글|new|N|안내|공지|자세히\s*보기|더\s*보기|D-\d+|\[[^\]]{1,15}\])$/i;
@@ -76,14 +85,14 @@ export function parseBoard(html: string, baseUrl: string): BoardRow[] {
     const block = "<" + raw.slice(0, 8000);
     const text = htmlToText(block);
     if (!DATE.test(text) && !SHORT_DATE.test(text)) continue;
-    let best: { t: string; href?: string } | null = null;
+    let best: { t: string; href?: string; onclick?: string } | null = null;
     for (const m of block.matchAll(ANCHOR)) {
       const attrs = m[1];
       const inner = firstLine(htmlToText(m[2]));
       const titleAttr = attrs.match(/\btitle="([^"]+)"/)?.[1];
       const t = (inner.length < 4 && titleAttr ? decodeEntities(titleAttr) : inner).replace(/\s+/g, " ").trim();
       if (t.length < 6 || NAV.test(t) || NOT_TITLE.test(t) || /[&=]\w+=/.test(t)) continue;
-      if (!best || t.length > best.t.length) best = { t, href: attrs.match(/\bhref\s*=\s*"([^"]*)"/i)?.[1] ?? attrs.match(/\bhref\s*=\s*'([^']*)'/i)?.[1] };
+      if (!best || t.length > best.t.length) best = { t, href: attrs.match(/\bhref\s*=\s*"([^"]*)"/i)?.[1] ?? attrs.match(/\bhref\s*=\s*'([^']*)'/i)?.[1], onclick: attrs.match(/\bonclick\s*=\s*"([^"]*)"/i)?.[1] ?? attrs.match(/\bonclick\s*=\s*'([^']*)'/i)?.[1] };
     }
     if (!best) continue;
     const c = cleanTitle(best.t);
@@ -92,7 +101,7 @@ export function parseBoard(html: string, baseUrl: string): BoardRow[] {
     const rest = text.replace(best.t, " ");
     const date = c.date ?? normDate(rest) ?? normDate(text);
     if (!date) continue;
-    const detail = resolve(best.href, baseUrl);
+    const detail = resolve(best.href, baseUrl) ?? fromOnclick(best.onclick, baseUrl);
     const key = c.title + "|" + date;
     if (seen.has(key)) continue;
     seen.add(key);

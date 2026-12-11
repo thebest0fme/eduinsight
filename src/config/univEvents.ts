@@ -50,6 +50,9 @@ export const MANUAL_BOARDS: Board[] = [
   U("삼육대학교", "서울특별시", "행사공지", "https://www.syu.ac.kr/university-square/notice/event/"),
   U("서울교육대학교", "서울특별시", "대학소식", "https://www.snue.ac.kr/snue/na/ntt/selectNttList.do?mi=1309&bbsId=1082"),
   U("서울대학교", "서울특별시", "일반공지", "https://www.snu.ac.kr/snunow/notice/genernal"),
+  // 2026-12-11 추가: Academic Advising Forum 등 학사·전공설계 행사는 본부 공지가 아니라 학부대학·전공설계지원센터에만 올라옴
+  U("서울대학교", "서울특별시", "학부대학 공지사항", "https://snuc.snu.ac.kr/%ea%b3%b5%ec%a7%80%ec%82%ac%ed%95%ad/", "innov"),
+  U("서울대학교", "서울특별시", "전공설계지원센터 공지", "https://advising.snu.ac.kr/category/board_3_GN_44WyCJtw_20201202131822/", "innov"),
   U("세종대학교", "서울특별시", "공지사항", "https://www.sejong.ac.kr/kor/intro/notice1.do"),
   U("숙명여자대학교", "서울특별시", "대학공지", "https://www.sookmyung.ac.kr/kr/news/important-notice.do"),
   U("숙명여자대학교", "서울특별시", "주요 행사", "https://www.sookmyung.ac.kr/kr/news/event.do"),
@@ -112,7 +115,8 @@ export const REGIONS: string[] = [...new Set(BOARDS.filter((b) => b.group === "�
 export const EVENT_TYPE = /포럼|컨퍼런스|콘퍼런스|conference|forum|워크숍|워크샵|workshop|세미나|seminar|심포지엄|symposium|학술\s*대회|토론회|토크\s*콘서트|설명회|특강|웨비나|webinar|콜로키움|라운드\s*테이블|성과\s*공유|공유회|성과\s*발표|교류회|페어|fair|엑스포|expo|페스타|festa|페스티벌/i;
 
 /**
- * 주제 (제목에 있어야 함) — 교육혁신·대학혁신(행정혁신 포함)으로 한정. 조직명이 아니라 내용으로 찾는다.
+ * 주제 (제목에 있어야 함) — 교육혁신·대학혁신(행정혁신 포함)과 전공설계·학사 유연화. 조직명이 아니라 내용으로 찾는다.
+ * 여기 없는 주제는 화면의 "내 주제어"로 각자 추가해 찾는다(행사 형태가 있는 글은 주제가 없어도 후보로 저장).
  * 예) 에듀테크 소프트랩 성과공유회, CNU Edu-Fair, AI 시대의 대학행정, 교육혁신 특별포럼, 미래수업포럼
  * 'AI'라는 말만으로는 고르지 않는다: 수업·교육·대학·행정 혁신과 함께 나올 때만 해당
  */
@@ -123,7 +127,9 @@ const t = (s: string) => new RegExp(s.replace(/\{ORG\}/g, ORG), "i");
 
 export const TOPICS: { name: string; pattern: RegExp }[] = [
   { name: "수업·교수법 혁신", pattern: t("미래\\s*수업|수업\\s*(혁신|설계|사례|모델|공유)|교수법|교수\\s*학습{ORG}|교수-학습|강의\\s*혁신|교육\\s*방법|에듀\\s*테크{ORG}|edu\\s*-?\\s*tech|소프트\\s*랩|리빙\\s*랩|티칭|teaching|플립|거꾸로\\s*교실|PBL|(AI|인공\\s*지능|생성형|디지털).{0,8}(기반|활용)?\\s*(수업|교수법|교수\\s*학습|강의)") },
-  { name: "교육과정 혁신", pattern: t("교육\\s*과정\\s*(혁신|개편|개발|설계|운영|포럼|세미나)|교양\\s*교육{ORG}|학사\\s*(제도|구조)|무전공|자유\\s*전공|모듈형|마이크로\\s*디그리|융합\\s*교육{ORG}|전공\\s*자율") },
+  { name: "교육과정 혁신", pattern: t("교육\\s*과정\\s*(혁신|개편|개발|설계|운영|포럼|세미나)|교양\\s*교육{ORG}|학사\\s*(제도|구조)|모듈형|마이크로\\s*디그리|융합\\s*(교육|전공){ORG}") },
+  // 2026-12-11 추가: 학생의 전공 선택권을 넓히는 학사 유연화와 전공 설계 지원(Academic Advising)
+  { name: "전공설계·학사 유연화", pattern: t("academic\\s*advising|어드바이징|아카데믹\\s*어드바이징|전공\\s*설계{ORG}|학생\\s*설계\\s*전공|자기\\s*설계\\s*전공|자율\\s*전공{ORG}|자유\\s*전공{ORG}|무\\s*전공|전공\\s*자율|전공\\s*선택\\s*(제도|권|지원|확대)|유연(한|화)?\\s*(교육\\s*과정|학사|전공)|(교육\\s*과정|학사|전공)\\s*(의\\s*)?유연|다\\s*전공\\s*(제도|활성화|지원)|연계\\s*전공{ORG}|연합\\s*전공{ORG}|학생\\s*맞춤형\\s*(교육\\s*과정|전공|학사)") },
   { name: "교육혁신·대학혁신", pattern: t("교육\\s*혁신{ORG}|대학\\s*혁신(?!\\s*지원\\s*사업\\s*단){ORG}|혁신\\s*(지원\\s*사업(?!\\s*단)|성과|사례)|미래\\s*(대학|교육|고등\\s*교육){ORG}|고등\\s*교육{ORG}|대학\\s*교육{ORG}|edu\\s*-?\\s*fair|에듀\\s*페어|edu\\s*expo|에듀\\s*엑스포|RISE|라이즈|글로컬|교육\\s*성과{ORG}|질\\s*관리|교육\\s*개발{ORG}|학생\\s*성공{ORG}|AI\\s*시대(의)?\\s*(대학|교육)|(AI|인공\\s*지능|디지털)\\s*(대전환|전환)\\s*(시대)?(의)?\\s*(대학|교육)") },
   // 대학 기관 차원의 AI·디지털 전환(AX·DX)은 대학·행정 혁신으로 본다 (AX 실무 교육 등은 SKILL_TRAINING으로 제외)
   { name: "대학행정 혁신", pattern: t("\\bAX\\b|\\bDX\\b|AI\\s*전환|디지털\\s*(전환|혁신){ORG}|대학\\s*행정|행정\\s*(혁신|효율|자동화|디지털|전환|서비스)|업무\\s*(혁신|자동화|효율)|(AI|인공\\s*지능|생성형|디지털)\\s*(기반|활용)?\\s*(행정|업무)\\s*(혁신|전환)?|행정\\s*(DX|AX)|대학\\s*(DX|AX)|스마트\\s*캠퍼스") },

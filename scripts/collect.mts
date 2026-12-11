@@ -62,13 +62,16 @@ const univ = await run("univ", async () => {
   return r.events;
 });
 // 최근 120일 이내에 수집된 행사 (오늘 목록에서 빠진 글도 행사일이 남아 있으면 유지)
+// 기본 주제가 없는 행사(topics 빈 배열)도 함께 내보낸다: 화면에서 "내 주제어"로 찾을 때만 보인다
 const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
-const univEvents = getItems<UnivEvent>("univ", 3000)
-  .filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e))
+const univAll = getItems<UnivEvent>("univ", 5000)
+  .filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e, true))
   .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
   .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
+const univEvents = univAll.filter((e) => e.topics.length > 0);
+console.log(`[univ] 기본 주제 행사 ${univEvents.length}건 · 내 주제어 후보 ${univAll.length - univEvents.length}건`);
 write("univ-events.json", {
-  ...listing("univ", univEvents, univ.error),
+  ...listing("univ", univAll, univ.error),
   message: univ.error ? `오늘 수집 실패 · 이전 자료 표시 (${univ.error})` : "전국 4년제 대학·협의체 게시판 수집 결과 · 매일 오전 7시 갱신",
   boards: boardResults.length ? boardResults : null,
   uncovered: UNCOVERED,

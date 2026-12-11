@@ -8,6 +8,8 @@ import { DEFAULT_KEYWORDS, SITE } from "@/config/site";
  */
 export interface Prefs {
   keywords: string[];
+  /** 대학 교육혁신 행사의 "내 주제어" (기본 주제 밖의 행사를 찾을 때) */
+  eventKeywords: string[];
   bookmarks: string[];
   notes: Record<string, string>;
   recent: string[];
@@ -15,7 +17,7 @@ export interface Prefs {
   siteName: string;
   siteSub: string;
 }
-const DEFAULT: Prefs = { keywords: DEFAULT_KEYWORDS, bookmarks: [], notes: {}, recent: [], theme: "", siteName: SITE.name, siteSub: SITE.subtitle };
+const DEFAULT: Prefs = { keywords: DEFAULT_KEYWORDS, eventKeywords: [], bookmarks: [], notes: {}, recent: [], theme: "", siteName: SITE.name, siteSub: SITE.subtitle };
 const KEY = "eduinsight.prefs.v1";
 
 const Ctx = createContext<{ p: Prefs; set: (f: (p: Prefs) => Prefs) => void }>({ p: DEFAULT, set: () => {} });
