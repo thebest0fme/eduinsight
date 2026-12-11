@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 process.env.DATABASE_PATH = ":memory:";
 const { parseBoard, cleanTitle, findEventDate, firstLine } = await import("@/server/collectors/univBoard");
-const { classifyEvent, coreBody, keepEvent, RULES_VERSION, titleKey } = await import("@/lib/engine/events");
+const { classifyEvent, coreBody, keepEvent, RULES_VERSION, titleKey, matchesKeyword } = await import("@/lib/engine/events");
 const { decodeBody } = await import("@/server/scrape");
+const { dedupeEvents } = await import("@/lib/engine/events");
+const { findOrg } = await import("@/config/univEvents");
+const { parseRss, newsToEvent, rssDate } = await import("@/server/collectors/univNews");
 
 /** 2026-12-10 실제 대학 게시판에서 확인한 구조를 줄여 옮긴 것 */
 describe("대학 게시판 범용 파서", () => {
@@ -181,5 +184,92 @@ describe("행사 분류 규칙", () => {
   });
   it("번호·말머리만 다른 같은 글은 같은 키", () => {
     expect(titleKey("공지 2026년 수도권교양교육협의회 학술세미나 안내!")).toBe(titleKey("196 2026년 수도권교양교육협의회 학술세미나 안내!"));
+  });
+});
+
+describe("전공설계·학사 유연화 주제와 내 주제어 (2026-12-11)", () => {
+  it("서울대 전공설계지원센터 Academic Advising Forum은 대상 (실제 사례)", () => {
+    const c = classifyEvent("제3회 Academic Advising Forum 개최 안내");
+    expect(c.relevant).toBe(true);
+    expect(c.topics).toContain("전공설계·학사 유연화");
+  });
+  it("사용자가 예로 든 주제의 행사", () => {
+    for (const t of ["유연한 교육과정 운영 포럼", "교육과정 유연화 세미나", "융합교육 성과공유회", "자율전공 운영 사례 워크숍", "학생설계전공 활성화 세미나", "무전공 입학 확대에 따른 학사제도 포럼"]) {
+      expect(classifyEvent(t).relevant, t).toBe(true);
+    }
+  });
+  it("조직명(전공설계지원센터)·학생 대상 프로그램은 여전히 제외", () => {
+    expect(classifyEvent("전공설계지원센터 포럼").topics).not.toContain("전공설계·학사 유연화");
+    expect(classifyEvent("[2026-1 전공설계간담회] 꼬리에 꼬리를 무는 전공과 진로 이야기").relevant).toBe(false);
+  });
+  it("기본 주제가 없는 행사는 후보로만 남김", () => {
+    const e = { title: "원격교육 활성화 세미나", openness: "확인 필요" as const, openEvidence: [], rulesVersion: RULES_VERSION };
+    expect(keepEvent(e)).toBe(false);
+    expect(keepEvent(e, true)).toBe(true);
+    // 행사 형태가 없거나 제외 대상이면 후보도 아님
+    expect(keepEvent({ ...e, title: "원격교육 활성화 계획 안내" }, true)).toBe(false);
+    expect(keepEvent({ ...e, title: "원격교육 세미나 진행요원 모집" }, true)).toBe(false);
+  });
+  it("내 주제어: 띄어쓰기·대소문자·끝말 차이 무시, 여러 단어는 모두 포함", () => {
+    expect(matchesKeyword("제3회 Academic Advising Forum", "academic advising")).toBe(true);
+    expect(matchesKeyword("교육과정 유연화 세미나", "유연한 교육과정")).toBe(true);
+    expect(matchesKeyword("융합 교육 성과공유회", "융합교육")).toBe(true);
+    expect(matchesKeyword("교육과정 개편 세미나", "유연한 교육과정")).toBe(false);
+    expect(matchesKeyword("아무 제목", " ")).toBe(false);
+  });
+  it("협의체가 '○○대학교 ○○센터' 머리를 붙여 옮겨 실은 글은 같은 행사 (대교협 실제 사례)", () => {
+    expect(titleKey("서울대학교 전공설계지원센터 제3회 Academic Advising Forum 개최")).toBe(titleKey("제3회 Academic Advising Forum 개최 안내"));
+  });
+  it("onclick(go_board_view)으로만 열리는 워드프레스 게시판의 상세 주소 (서울대 전공설계지원센터 구조)", () => {
+    const html = `<ul><li><div><span class='no'>38</span><div class='subject'>
+<a href='#none' onclick="go_board_view('7807');"><strong>제3회 Academic Advising Forum 개최 안내
+</strong></a></div><span class='writer'>관리자</span><span class='date'>2026-11-24</span></div></li></ul>`;
+    const [r] = parseBoard(html, "https://advising.snu.ac.kr/category/board_3_GN_44WyCJtw_20201202131822/");
+    expect(r.title).toBe("제3회 Academic Advising Forum 개최 안내");
+    expect(r.url).toBe("https://advising.snu.ac.kr/7807/");
+    expect(r.hasDetail).toBe(true);
+  });
+});
+
+describe("언론 보도로 행사 보완 (2026-12-11)", () => {
+  const feed = { name: "한국대학신문", url: "https://news.unn.net/rss/allArticle.xml", home: "https://news.unn.net/" };
+  it("RSS 항목 읽기 (CDATA·두 가지 날짜 형식)", () => {
+    const xml = `<rss><channel><title>한국대학신문</title><item><title><![CDATA[우송대, ‘The 살펴드림’ 성과공유회 개최]]></title><link>https://news.unn.net/news/articleView.html?idxno=1</link><description><![CDATA[<p>우송대학교는 12월 18일 성과공유회를 연다.</p>]]></description><pubDate>2026-12-11 10:00:00</pubDate></item>
+<item><title>교수 칼럼</title><link>https://news.unn.net/news/articleView.html?idxno=2</link><pubDate>Thu, 10 Dec 2026 23:30:00 +0000</pubDate></item></channel></rss>`;
+    const items = parseRss(xml);
+    expect(items).toHaveLength(2);
+    expect(items[0].title).toBe("우송대, ‘The 살펴드림’ 성과공유회 개최");
+    expect(items[0].desc).toBe("우송대학교는 12월 18일 성과공유회를 연다.");
+    expect(items[1].date).toBe("2026-12-11"); // UTC 23:30 → 한국 날짜
+    expect(rssDate("2026-12-11 10:00:00")).toBe("2026-12-11");
+  });
+  it("보도 제목·요약에서 기관 찾기 (줄임말·영문, 다른 이름의 일부는 제외)", () => {
+    expect(findOrg("서울대 전공설계지원센터, ‘대학교육 혁신’ 새로운 방향 제시")?.name).toBe("서울대학교");
+    expect(findOrg("가톨릭대, 전공자율선택제 확대")?.name).toBe("가톨릭대학교");
+    expect(findOrg("대구가톨릭대, 교육혁신 포럼")?.name).toBe("대구가톨릭대학교");
+    expect(findOrg("KAIST, 미래교육 심포지엄")?.name).toBe("한국과학기술원");
+    expect(findOrg("대교협, 대학 총장 세미나 개최")?.name).toBe("한국대학교육협의회");
+    expect(findOrg("서울대공원 겨울 축제")).toBeNull();
+  });
+  it("행사 보도는 행사로, 기관을 모르거나 행사가 아니면 버림. 공개 여부는 항상 확인 필요", () => {
+    const e = newsToEvent({ title: "서울대, 제3회 Academic Advising Forum 개최", link: "https://news.unn.net/a/1", date: "2026-12-10", desc: "서울대학교 교수와 직원이 참여하는 포럼이 12월 16일 열린다" }, feed);
+    expect(e?.univ).toBe("서울대학교");
+    expect(e?.source).toBe("news");
+    expect(e?.topics).toContain("전공설계·학사 유연화");
+    expect(e?.openness).toBe("확인 필요");
+    // 제목의 주체가 목록에 없는 단체면 요약에 나온 다른 기관이 아니라 그 단체로 (실제 사례)
+    const t = newsToEvent({ title: "한국전문대학교양교육협의회 '2026년 하반기 세미나' 개최… \"교양교육은 AI 시대 더 중요\"", link: "https://news.unn.net/a/4", date: "2026-12-11", desc: "한국교양기초교육원 관계자도 참석했다" }, feed);
+    expect(t?.univ).toBe("한국전문대학교양교육협의회");
+    expect(newsToEvent({ title: "교육혁신 포럼 개최", link: "https://news.unn.net/a/2", date: "2026-12-10", desc: "" }, feed)).toBeNull();
+    expect(newsToEvent({ title: "서울대, 신임 총장 선출", link: "https://news.unn.net/a/3", date: "2026-12-10", desc: "" }, feed)).toBeNull();
+  });
+  it("같은 행사는 게시판 원문을 남기고, 원문에 없는 행사일은 보도에서 가져옴", () => {
+    const board: { univ: string; group: string; source: "board" | "news"; title: string; postedAt: string; eventDate?: string } = { univ: "서울대학교", group: "대학", source: "board", title: "제3회 Academic Advising Forum 개최 안내", postedAt: "2026-11-24" };
+    const news = { univ: "서울대학교", group: "대학", source: "news" as const, title: "서울대, 제3회 Academic Advising Forum 개최", postedAt: "2026-12-01", eventDate: "2026-12-16" };
+    const other = { univ: "연세대학교", group: "대학", source: "news" as const, title: "연세대, 제3회 Academic Advising Forum 개최", postedAt: "2026-12-01" };
+    const out = dedupeEvents<typeof board>([news, board, other]);
+    expect(out).toHaveLength(2);
+    expect(out[0].source).toBe("board");
+    expect(out[0].eventDate).toBe("2026-12-16");
   });
 });

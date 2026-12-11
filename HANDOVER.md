@@ -35,6 +35,7 @@
 | **화면 하단 제작자 정보** (`SITE.maker`) | 코드 완료, **미업로드** | 빌드 통과 |
 | **행사: 전공설계·학사 유연화 주제 + 내 주제어** | 코드 완료·검증 완료, **미업로드** | 12-11 오후 검증(7장) |
 | **행사: 서울대 학부대학·전공설계지원센터 게시판 추가** | 〃 | Academic Advising Forum 수집 확인 |
+| **행사: 교육 전문 언론 보도로 보완** (`univNews.ts`) | 코드 완료·검증 완료, **미업로드** | 언론 RSS 6곳 접속, 12-11 수집에서 보도 11건(기본 주제 2건) |
 | `src/config/laws.ts` 수정 (12-11 09:45) | 업로드 폴더에는 반영됨, GitHub 업로드 여부 미확인 | 무엇을 바꿨는지 기록 없음 |
 | 뉴스·법령·KOSIS API 어댑터 | 구현, 실제 호출 미검증 | 인증키 없음 |
 | 첨부(PDF·HWP) 텍스트 추출, 법령 조문·연혁, 통계 수치·그래프 | 미착수 | README 1장 |
@@ -53,8 +54,9 @@
 
 **2026-12-11 오후 추가 갱신분 (위 목록에 더해 올릴 것)**
 
-- 바뀐 파일: `README.md`, `HANDOVER.md`, `scripts/collect.mts`, `src/config/univEvents.ts`, `src/lib/engine/events.ts`, `src/server/collectors/univBoard.ts`, `src/server/collectors/univEvents.ts`, `src/server/sources/collections.ts`, `src/components/EventsView.tsx`, `src/components/prefs.tsx`, `src/components/ui.tsx`, `tests/events.test.ts`
-- 가장 쉬운 방법: `github-upload`의 `src`·`scripts`·`tests` 폴더와 `README.md`·`HANDOVER.md`를 한 번에 올림(약 80개, 100개 제한 안)
+- 새 파일: `src/server/collectors/univNews.ts`
+- 바뀐 파일: `README.md`, `HANDOVER.md`, `DATA_SOURCES.md`, `scripts/collect.mts`, `src/config/univEvents.ts`, `src/server/http.ts`, `src/server/sources/registry.ts`, `src/lib/engine/events.ts`, `src/server/collectors/univBoard.ts`, `src/server/collectors/univEvents.ts`, `src/server/sources/collections.ts`, `src/components/EventsView.tsx`, `src/components/prefs.tsx`, `src/components/ui.tsx`, `tests/events.test.ts`
+- 가장 쉬운 방법: `github-upload`의 `src`·`scripts`·`tests` 폴더와 `README.md`·`HANDOVER.md`·`DATA_SOURCES.md`를 한 번에 올림(80개, 100개 제한 안)
 
 공개 사이트의 사업공고 메뉴는 `public/data/announcements-moe.json`을 읽습니다. 이 파일은 업로드 후 첫 Actions 실행(`npm run collect`) 때 만들어집니다.
 
@@ -89,4 +91,9 @@
   - 조치: 서울대 학부대학 공지사항·전공설계지원센터 공지를 `MANUAL_BOARDS`에 추가, 기본 주제 "전공설계·학사 유연화" 추가(무전공·자유전공은 교육과정 혁신에서 이 주제로 옮김), go_board_view 상세 주소 해석, 협의체가 "○○대학교 ○○센터" 머리를 붙여 옮겨 실은 글 중복 제거와 행사일 보완
   - "내 주제어" 기능: 행사 형태가 있는 글은 기본 주제가 없어도 후보로 저장(`keepEvent(e, true)`), 화면에서 이용자가 추가한 주제어와 맞는 후보만 보여 줌(브라우저 저장, 공개 사이트에서도 동작). 후보 상세 조회는 게시판당 4건까지
   - 검증: 타입 검사 통과, 테스트 85개 통과, 빌드 통과. 전체 게시판 실제 수집(230개 중 222개 접속, 28초): 기본 주제 14건 + 후보 142건, 서울대 포럼 1건(행사일 2026-12-16, 대교협 재게시분에서 보완). 개발 서버에서 주제어 추가·삭제·필터 동작 확인(8건 → 24건)
-  - 한계: 내 주제어는 제목에 행사 형태(포럼·세미나 등)가 있는 글만 찾음. "학술대회"처럼 넓은 말은 대학 홍보 기사도 함께 걸림. 서울대 교수학습개발센터(ctl.snu.ac.kr)는 접속 실패로 미추가, 서울대 SNU 캘린더는 목록을 1건만 읽어 미추가
+- **2026-12-11 오후 (2)** 사용자 요청: 직접 접속이 안 되는 학교·부서는 언론 보도로 보완
+  - 출처 검토(robots.txt 직접 확인): 한국대학신문·교수신문·유니프레스·베리타스알파·에듀프레스·교육플러스의 `/rss/allArticle.xml` 사용. 구글 뉴스 RSS(robots.txt 금지), 대학저널(AI 수집기 차단 표시·RSS 없음), 한국교육신문(RSS 0건)은 제외
+  - 구현: `src/server/collectors/univNews.ts`(RSS 읽기, 제목에 같은 분류 규칙, 기관 찾기는 `config/univEvents.ts`의 `findOrg`·`ORGS`), `collectUnivEvents`에 합침(별도 수집 종류 없이 "univ"로 저장). 공개 여부는 항상 "확인 필요"(기사 요약의 "○○대학교 교수"를 학내 대상으로 오판하지 않도록 요약은 판단에 안 씀). 중복 제거는 `lib/engine/events.ts`의 `dedupeEvents`(게시판 > 협의체 > 언론, 같은 기관·30일 이내·제목 유사도 0.5), 수집 때와 목록 만들 때 모두 적용. 화면에 "언론 보도"·"게시판 미연결 대학" 표시, "언론 보도만"·"게시판 원문만" 필터
+  - 검증: 타입 검사·테스트 89개·빌드 통과. 실제 수집: 언론 RSS 6곳 모두 접속, 보도 11건(기본 주제 2건: 서강대 AI중심대학 교육 성과 공유, 한국전문대학교양교육협의회 세미나). 개발 서버에서 "언론 보도만" 필터 확인
+  - 한계: RSS는 최근 약 50건만 주므로 하루 한 번 수집이 쌓여야 범위가 넓어짐. 기관을 제목에서 찾으므로 틀릴 수 있음(목록에 없는 단체는 제목의 ○○협의회·○○학회 이름을 씀)
+  - 한계(앞 작업): 내 주제어는 제목에 행사 형태(포럼·세미나 등)가 있는 글만 찾음. "학술대회"처럼 넓은 말은 대학 홍보 기사도 함께 걸림. 서울대 교수학습개발센터(ctl.snu.ac.kr)는 접속 실패로 미추가, 서울대 SNU 캘린더는 목록을 1건만 읽어 미추가

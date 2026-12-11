@@ -14,7 +14,7 @@ import { collectMoeBiz, moeBizStatus } from "@/server/collectors/moeBiz";
 import { withoutBizNotices } from "@/lib/engine/sameNotice";
 import { collectUnivEvents, type BoardResult, type UnivEvent } from "@/server/collectors/univEvents";
 import { UNCOVERED } from "@/config/univEvents";
-import { classifyEvent, keepEvent } from "@/lib/engine/events";
+import { classifyEvent, dedupeEvents, keepEvent } from "@/lib/engine/events";
 import { getItems, getRun, setRun, upsertItems } from "@/server/db";
 import { classify } from "@/lib/engine/classify";
 import type { Announcement, PressRelease, SourceInfo, SourceState } from "@/lib/types";
@@ -64,12 +64,13 @@ const univ = await run("univ", async () => {
 // 최근 120일 이내에 수집된 행사 (오늘 목록에서 빠진 글도 행사일이 남아 있으면 유지)
 // 기본 주제가 없는 행사(topics 빈 배열)도 함께 내보낸다: 화면에서 "내 주제어"로 찾을 때만 보인다
 const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
-const univAll = getItems<UnivEvent>("univ", 5000)
+// 날마다 누적되므로, 다른 날 게시판·언론에서 따로 들어온 같은 행사도 여기서 한 번 더 합친다
+const univAll = dedupeEvents(getItems<UnivEvent>("univ", 5000)
   .filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e, true))
-  .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
+  .map((e) => ({ ...e, topics: classifyEvent(e.title).topics })))
   .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
 const univEvents = univAll.filter((e) => e.topics.length > 0);
-console.log(`[univ] 기본 주제 행사 ${univEvents.length}건 · 내 주제어 후보 ${univAll.length - univEvents.length}건`);
+console.log(`[univ] 기본 주제 행사 ${univEvents.length}건(언론 보도 ${univEvents.filter((e) => e.source === "news").length}건) · 내 주제어 후보 ${univAll.length - univEvents.length}건`);
 write("univ-events.json", {
   ...listing("univ", univAll, univ.error),
   message: univ.error ? `오늘 수집 실패 · 이전 자료 표시 (${univ.error})` : "전국 4년제 대학·협의체 게시판 수집 결과 · 매일 오전 7시 갱신",
@@ -107,7 +108,7 @@ const sources: SourceInfo[] = [
   { id: "news:link", group: "news", name: "네이버 뉴스·빅카인즈 검색페이지 연결", state: "ok", live: false, envKeys: [], note: "검색어와 기간을 담아 공식 검색 화면으로 연결" },
   { id: "news:api", group: "news", name: "네이버 뉴스 API · 빅카인즈 API", state: "link_only", live: false, envKeys: [], note: "공개 사이트 버전에서는 사용하지 않음(인증키를 공개 저장소에 둘 수 없음)" },
   { id: "iris", group: "announcement", name: "IRIS 사업공고 (공개 화면 경로 수집, 한국연구재단 R&D 공고 포함)", state: st("iris", ann.length, iris.error), live: true, envKeys: [], note: `매일 오전 7시 수집 · 접수중·예정 ${ann.length}건 · 공식 Open API 아님`, lastSuccessAt: getRun("iris").lastOk, lastError: iris.error },
-  { id: "univ", group: "press", name: "대학 교육혁신 행사 (전국 4년제 대학·협의체 게시판)", state: st("univ", univEvents.length, univ.error), live: true, envKeys: [], note: `게시판 ${boardResults.filter((b) => b.ok).length}/${boardResults.length}곳 접속 · 행사 ${univEvents.length}건 · 미연결 대학은 행사 화면에 사유 표시`, lastSuccessAt: getRun("univ").lastOk, lastError: univ.error },
+  { id: "univ", group: "press", name: "대학 교육혁신 행사 (전국 4년제 대학·협의체 게시판 + 교육 전문 언론 보도)", state: st("univ", univEvents.length, univ.error), live: true, envKeys: [], note: `게시판 ${boardResults.filter((b) => b.ok && b.group !== "언론").length}/${boardResults.filter((b) => b.group !== "언론").length}곳 · 언론 RSS ${boardResults.filter((b) => b.ok && b.group === "언론").length}곳 접속 · 행사 ${univEvents.length}건 · 미연결 대학은 행사 화면에 사유 표시`, lastSuccessAt: getRun("univ").lastOk, lastError: univ.error },
   { id: "nrf", group: "announcement", name: "한국연구재단 홈페이지", state: "link_only", live: false, envKeys: [], note: "robots.txt가 수집 금지 → 링크만. R&D 공고는 IRIS 수집분 사용" },
   { id: "law", group: "law", name: "국가법령정보센터", state: "link_only", live: false, envKeys: [], note: "법령명 원문 링크·업무 주제 매핑" },
   { id: "kosis", group: "stats", name: "KOSIS·공공데이터포털 등 통계", state: "link_only", live: false, envKeys: [], note: "검색어를 담은 공식 검색 링크" },

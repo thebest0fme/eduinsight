@@ -84,6 +84,21 @@ export const ASSOC_PENDING: { univ: string; reason: string }[] = [
   { univ: "한국대학교육협의회 정책세미나·포럼", reason: "목록이 JavaScript로 표시되어 읽을 수 없음 (공지사항 게시판으로 대신 수집)" },
 ];
 
+/**
+ * ④ 교육 전문 언론의 전체 기사 RSS (2026-12-11 robots.txt 확인: 모두 /admin/ 등만 금지)
+ * 게시판에 직접 접속하지 못하는 대학·부서의 행사를 보도로 보완한다. 기사 본문은 읽지 않고 RSS의 제목·요약·날짜만 쓴다.
+ * 제외: 구글 뉴스(robots.txt가 RSS 경로 금지), 대학저널(AI 수집기 차단 표시, RSS 없음), 네이버 뉴스(검색 결과 수집 안 함)
+ */
+export interface NewsFeed { name: string; url: string; home: string }
+export const NEWS_FEEDS: NewsFeed[] = [
+  { name: "한국대학신문", url: "https://news.unn.net/rss/allArticle.xml", home: "https://news.unn.net/" },
+  { name: "교수신문", url: "https://www.kyosu.net/rss/allArticle.xml", home: "https://www.kyosu.net/" },
+  { name: "유니프레스", url: "https://www.unipress.co.kr/rss/allArticle.xml", home: "https://www.unipress.co.kr/" },
+  { name: "베리타스알파", url: "https://www.veritas-a.com/rss/allArticle.xml", home: "https://www.veritas-a.com/" },
+  { name: "에듀프레스", url: "https://www.edupress.kr/rss/allArticle.xml", home: "https://www.edupress.kr/" },
+  { name: "교육플러스", url: "https://www.edpl.co.kr/rss/allArticle.xml", home: "https://www.edpl.co.kr/" },
+];
+
 interface GenUniv { univ: string; type: string; region: string; boards: { label: string; url: string; kind: "main" | "innov" }[]; note?: string }
 const GEN = (generated as { universities: GenUniv[] }).universities;
 
@@ -104,6 +119,59 @@ export const UNCOVERED: { univ: string; region: Region; reason: string }[] = [
     .map((u) => ({ univ: u.univ, region: u.region, reason: u.note ?? "게시판을 찾지 못함" })),
   ...ASSOC_PENDING.map((a) => ({ univ: a.univ, region: "협의체", reason: a.reason })),
 ];
+
+/**
+ * 언론 보도에서 기관을 알아보기 위한 이름 목록: 대교협 회원대학 + 직접 넣은 대학 + 협의체
+ * 보도는 "서울대", "국립군산대"처럼 줄여 쓰므로 줄임말도 함께 둔다
+ */
+export interface Org { name: string; region: Region; group: "대학" | "협의체"; aliases: string[] }
+const ENGLISH: Record<string, string[]> = {
+  "한국과학기술원": ["KAIST", "카이스트"], "포항공과대학교": ["POSTECH", "포스텍"], "울산과학기술원": ["UNIST", "유니스트"],
+  "대구경북과학기술원": ["DGIST", "디지스트"], "광주과학기술원": ["GIST", "지스트"],
+};
+const shortNames = (n: string) => {
+  const bare = n.replace(/^국립/, "");
+  return [...new Set([n, bare, bare.replace(/대학교$/, "대"), n.replace(/대학교$/, "대"), ...(ENGLISH[n] ?? [])])].filter((a) => a.length >= 3 || /^[A-Z]+$/.test(a));
+};
+export const ORGS: Org[] = (() => {
+  const m = new Map<string, Org>();
+  for (const u of GEN) m.set(u.univ, { name: u.univ, region: u.region, group: "대학", aliases: shortNames(u.univ) });
+  for (const b of MANUAL_BOARDS) if (!m.has(b.univ)) m.set(b.univ, { name: b.univ, region: b.region, group: "대학", aliases: shortNames(b.univ) });
+  // 대교협 회원대학 목록에 없는 과학기술원 (보도에 자주 나옴)
+  for (const [n, region] of [["한국과학기술원", "대전광역시"], ["울산과학기술원", "울산광역시"], ["대구경북과학기술원", "대구광역시"], ["광주과학기술원", "광주광역시"]] as const)
+    if (!m.has(n)) m.set(n, { name: n, region, group: "대학", aliases: shortNames(n) });
+  const assoc: [string, string[]][] = [
+    ["한국대학교육협의회", ["대교협"]], ["한국사학진흥재단", []], ["한국교양기초교육원", []],
+    ["한국원격대학협의회", ["원격대학협의회"]], ["대학교육개발센터협의회", ["KACTL"]], ["국가거점국립대학교총장협의회", ["거점국립대총장협의회"]],
+    ["한국전문대학교육협의회", ["전문대교협"]], ["한국사립대학총장협의회", ["사총협"]],
+  ];
+  for (const [n, extra] of assoc) m.set(n, { name: n, region: "협의체", group: "협의체", aliases: [n, ...extra] });
+  return [...m.values()];
+})();
+
+/**
+ * 제목·요약에서 기관 찾기: 가장 먼저 나오는 기관(보도의 주어), 같은 위치면 더 긴 이름.
+ * 앞 글자가 한글·영문이면 다른 이름의 일부로 본다(대구가톨릭대 안의 가톨릭대).
+ * 줄임말 뒤에 한글이 바로 붙으면 조사(의·는·가 등)나 "생"(서울대생)일 때만 인정한다(서울대공원 방지).
+ */
+const AFTER_SHORT = /^(의|은|는|이|가|와|과|에|를|도|생|측|,)/;
+export function findOrg(text: string): Org | null {
+  let best: { org: Org; len: number; at: number } | null = null;
+  for (const org of ORGS) for (const a of org.aliases) {
+    let i = text.indexOf(a);
+    while (i >= 0) {
+      const prev = i > 0 ? text[i - 1] : "";
+      const rest = text.slice(i + a.length);
+      const okPrev = !/[가-힣A-Za-z]/.test(prev);
+      const okNext = /^[A-Za-z]+$/.test(a) ? !/^[A-Za-z]/.test(rest)
+        : a.endsWith("대학교") || a === org.name ? true
+        : !/^[가-힣]/.test(rest) || AFTER_SHORT.test(rest);
+      if (okPrev && okNext && (!best || i < best.at || (i === best.at && a.length > best.len))) best = { org, len: a.length, at: i };
+      i = text.indexOf(a, i + 1);
+    }
+  }
+  return best?.org ?? null;
+}
 
 /** 화면 필터용 지역 목록 */
 export const REGIONS: string[] = [...new Set(BOARDS.filter((b) => b.group === "대학").map((b) => b.region))].sort((a, b) => a.localeCompare(b, "ko"));

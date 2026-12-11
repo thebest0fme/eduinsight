@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { BOARDS, type Board, type Region } from "@/config/univEvents";
-import { classifyEvent, coreBody, excerpt, keepEvent, RULES_VERSION, titleKey, type Openness } from "@/lib/engine/events";
+import { classifyEvent, coreBody, dedupeEvents, excerpt, keepEvent, RULES_VERSION, type Openness } from "@/lib/engine/events";
+import { collectNewsEvents } from "./univNews";
 
 const shiftDays = (ymd: string, n: number) => new Date(Date.parse(ymd) + n * 864e5).toISOString().slice(0, 10);
 import { htmlToText, politeFetch } from "../scrape";
@@ -19,6 +20,8 @@ export interface UnivEvent {
   univ: string;
   region: Region;
   group?: "대학" | "협의체";
+  /** board: 대학·협의체 게시판, news: 교육 전문 언론 보도(board 칸에 매체 이름) */
+  source?: "board" | "news";
   /** 교육혁신 담당 부서(교수학습센터 등) 게시판에서 나온 글인지 */
   fromInnov?: boolean;
   board: string;
@@ -39,7 +42,7 @@ export interface UnivEvent {
   collectedAt: string;
 }
 
-export interface BoardResult { univ: string; region: Region; group: "대학" | "협의체"; kind?: string; label: string; url: string; ok: boolean; rows: number; matched: number; error?: string }
+export interface BoardResult { univ: string; region: Region; group: "대학" | "협의체" | "언론"; kind?: string; label: string; url: string; ok: boolean; rows: number; matched: number; error?: string }
 
 const DAYS = 120; // 최근 게시물만
 const MAX_DETAILS_PER_BOARD = 8;
@@ -89,7 +92,7 @@ async function collectBoard(b: Board): Promise<{ events: UnivEvent[]; result: Bo
       let eventDate = fetched ? findEventDate(main) ?? undefined : undefined;
       if (eventDate && eventDate < shiftDays(r.date, -30)) eventDate = undefined;
       events.push({
-        id, univ: b.univ, region: b.region, group: b.group, fromInnov: b.kind === "innov", board: b.label, boardUrl: b.url,
+        id, univ: b.univ, region: b.region, group: b.group, source: "board", fromInnov: b.kind === "innov", board: b.label, boardUrl: b.url,
         title: r.title, url: r.url, postedAt: r.date, eventDate,
         types: c.types, topics: c.topics, openness: c.openness,
         openEvidence: c.openEvidence, closedEvidence: c.closedEvidence,
@@ -106,7 +109,7 @@ async function collectBoard(b: Board): Promise<{ events: UnivEvent[]; result: Bo
 }
 
 /** 모든 게시판 수집. 같은 호스트는 순서대로, 다른 호스트는 동시에 */
-export async function collectUnivEvents(boards: Board[] = BOARDS): Promise<{ events: UnivEvent[]; results: BoardResult[] }> {
+export async function collectUnivEvents(boards: Board[] = BOARDS, withNews = true): Promise<{ events: UnivEvent[]; results: BoardResult[] }> {
   const byHost = new Map<string, Board[]>();
   for (const b of boards) {
     const h = new URL(b.url).host;
@@ -120,18 +123,11 @@ export async function collectUnivEvents(boards: Board[] = BOARDS): Promise<{ eve
       for (const b of list) flat.push(await collectBoard(b));
     }
   }));
-  const seen = new Map<string, UnivEvent>();
-  // 같은 글(번호·말머리만 다름)은 한 번만. 협의체가 대학 행사를 옮겨 실은 경우 대학 원문을 남기고,
-  // 원문에 없는 행사일(포스터 이미지만 있는 글 등)은 옮겨 실은 글에서 가져온다
-  const events = flat.flatMap((x) => x.events)
-    .sort((a, b) => (a.group === "협의체" ? 1 : 0) - (b.group === "협의체" ? 1 : 0))
-    .filter((e) => {
-      const k = titleKey(e.title);
-      const kept = seen.get(k);
-      if (!kept) { seen.set(k, e); return true; }
-      if (!kept.eventDate && e.eventDate) kept.eventDate = e.eventDate;
-      return false;
-    })
+  // 게시판에 직접 접속하지 못하는 대학·부서는 교육 전문 언론 보도로 보완
+  const news = withNews ? await collectNewsEvents() : [];
+  // 같은 행사는 한 번만: 대학 게시판 > 협의체 게시판 > 언론 보도 순으로 남기고, 없는 행사일은 다른 글에서 보완
+  const events = dedupeEvents([...flat, ...news].flatMap((x) => x.events))
     .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
-  return { events, results: flat.map((x) => x.result).sort((a, b) => a.univ.localeCompare(b.univ, "ko")) };
+  const order = (r: BoardResult) => (r.group === "언론" ? 1 : 0);
+  return { events, results: [...flat, ...news].map((x) => x.result).sort((a, b) => order(a) - order(b) || a.univ.localeCompare(b.univ, "ko")) };
 }

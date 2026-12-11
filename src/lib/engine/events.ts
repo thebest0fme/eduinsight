@@ -1,4 +1,5 @@
 import { CEREMONY, CLOSED_SIGNS, EVENT_TYPE, EXCLUDE, OPEN_SIGNS, ROUTINE_FD, SKILL_TRAINING, STUDENT_ONLY, TOPICS } from "@/config/univEvents";
+import { similarity } from "./sameNotice";
 
 /**
  * 대학 행사 게시물 분류 (규칙 기반, 생성형 AI 미사용)
@@ -113,6 +114,32 @@ export function coreBody(pageText: string, title: string): string {
 export function titleKey(title: string): string {
   // 협의체가 옮겨 실을 때 붙이는 "○○대학교 ○○센터 " 머리도 뗀다 (대교협의 서울대 전공설계지원센터 행사 사례)
   return title.replace(/^(\d+|공지|notice)\s+/i, "").replace(/^(\[[^\]]{1,20}\]\s*)+/, "").replace(/^[가-힣]{2,12}(대학교|대학)\s+([가-힣A-Za-z]{2,20}(센터|연구소|사업단|본부|원)\s+)?/, "").replace(/\s+\d{1,3}$/, "").replace(/[\s「」『』<>()\[\]'"“”‘’·.,!?~-]/g, "").replace(/(개최|안내|알림|공지|행사)+$/, "").toLowerCase();
+}
+
+/**
+ * 여러 출처에서 모은 행사의 중복 제거
+ * - 우선순위: 대학 게시판 > 협의체 게시판 > 언론 보도 (원문에 가까운 쪽을 남김)
+ * - 같은 글: titleKey가 같으면 중복
+ * - 언론 보도: 같은 기관이고 30일 안에 나온 글 중 제목이 비슷하면(글자쌍 유사도 0.5 이상) 중복
+ * - 남기는 글에 행사일이 없으면 지운 글의 행사일을 가져온다(포스터 이미지만 있는 원문 등)
+ */
+export interface EvLike { univ: string; group?: string; source?: "board" | "news"; title: string; postedAt: string; eventDate?: string }
+const rank = (e: EvLike) => (e.source === "news" ? 2 : e.group === "협의체" ? 1 : 0);
+const looseKey = (t: string) => titleKey(t.replace(/^[^\s,]{2,15}(대학교|대)\s*[,·]?\s*/, ""));
+export function dedupeEvents<T extends EvLike>(list: T[]): T[] {
+  const kept: T[] = [];
+  const byKey = new Map<string, T>();
+  for (const e0 of [...list].sort((a, b) => rank(a) - rank(b))) {
+    const e = { ...e0 };
+    const k = titleKey(e.title);
+    const dup = byKey.get(k) ?? (e.source === "news"
+      ? kept.find((x) => x.univ === e.univ && Math.abs(Date.parse(x.postedAt) - Date.parse(e.postedAt)) <= 30 * 864e5 && similarity(looseKey(x.title), looseKey(e.title)) >= 0.5)
+      : undefined);
+    if (dup) { if (!dup.eventDate && e.eventDate) dup.eventDate = e.eventDate; continue; }
+    byKey.set(k, e);
+    kept.push(e);
+  }
+  return kept;
 }
 
 /** 본문에서 일시·대상·장소 항목 주변을 짧게 발췌 (원문 전체를 옮기지 않음) */

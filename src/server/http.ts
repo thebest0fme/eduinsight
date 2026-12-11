@@ -1,6 +1,6 @@
 import "server-only";
 import { redact } from "./env";
-import { BOARDS } from "@/config/univEvents";
+import { BOARDS, NEWS_FEEDS } from "@/config/univEvents";
 
 /**
  * 외부 호출은 반드시 이 함수를 거친다.
@@ -18,6 +18,8 @@ export const ALLOWED_HOSTS = [
   "www.moe.go.kr", "www.iris.go.kr",
   // 대학 교육혁신 행사: 설정 파일(config/univEvents.ts)에 등록된 게시판의 호스트만
   ...BOARDS.map((b) => new URL(b.url).hostname),
+  // 교육 전문 언론 RSS (기사 본문은 읽지 않음)
+  ...NEWS_FEEDS.map((f) => new URL(f.url).hostname),
 ];
 
 export class UpstreamError extends Error {

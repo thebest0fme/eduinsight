@@ -8,7 +8,7 @@ import { collectIris } from "../collectors/iris";
 import { collectMoeBiz, moeBizStatus } from "../collectors/moeBiz";
 import { collectUnivEvents, type BoardResult, type UnivEvent } from "../collectors/univEvents";
 import { UNCOVERED } from "@/config/univEvents";
-import { classifyEvent, keepEvent } from "@/lib/engine/events";
+import { classifyEvent, dedupeEvents, keepEvent } from "@/lib/engine/events";
 import { withoutBizNotices } from "@/lib/engine/sameNotice";
 import { REFRESH_MINUTES } from "@/config/site";
 import type { Announcement, PressRelease, SourceState } from "@/lib/types";
@@ -107,8 +107,9 @@ export async function listUnivEvents() {
   ensureFresh("univ");
   const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
   // 기본 주제가 없는 행사(topics 빈 배열)도 함께 보낸다: 화면에서 "내 주제어"로 찾을 때만 보인다
-  const items = getItems<UnivEvent>("univ", 5000).filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e, true))
-    .map((e) => ({ ...e, topics: classifyEvent(e.title).topics }))
+  // 다른 날 게시판·언론에서 따로 들어온 같은 행사도 합친다
+  const items = dedupeEvents(getItems<UnivEvent>("univ", 5000).filter((e) => (e.eventDate ?? e.postedAt) >= since && keepEvent(e, true))
+    .map((e) => ({ ...e, topics: classifyEvent(e.title).topics })))
     .sort((a, b) => (b.eventDate ?? b.postedAt).localeCompare(a.eventDate ?? a.postedAt));
   return { ...listing("univ", items), ...base };
 }
