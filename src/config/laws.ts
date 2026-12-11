@@ -51,13 +51,13 @@ export const WORK_TOPICS = ["마이크로디그리", "성인학습자", "비학�
 export const OTHER_SOURCES = [
   // 2026-12-10 확인: 종합법률정보(glaw.scourt.go.kr)는 폐쇄되어 사법정보공개포털로 통합(판례·판결서·규칙/예규/선례 통합검색)
   { type: "판례·판결서", org: "대한민국 법원 사법정보공개포털", url: "https://portal.scourt.go.kr/pgp/index.on" },
-  { type: "헌법재판소 결정례", org: "헌법재판소", url: "https://www.ccourt.go.kr/" },
-  { type: "법령해석례", org: "법제처", url: "https://www.moleg.go.kr/" },
-  { type: "행정규칙·고시", org: "국가법령정보센터", url: "https://www.law.go.kr/" },
-  { type: "감사원 사전컨설팅", org: "감사원", url: "https://www.bai.go.kr/" },
+  { type: "헌법재판소 결정례", org: "헌법재판소 판례검색", url: "https://isearch.ccourt.go.kr/search.do?category=99" },
+  { type: "법령해석례", org: "법제처 법령해석", url: "https://www.moleg.go.kr/menu.es?mid=a10106010000" },
+  { type: "행정규칙·고시", org: "국가법령정보센터 현행행정규칙", url: "https://www.law.go.kr/admRulSc.do?menuId=5&subMenuId=41&tabMenuId=183" },
+  { type: "감사원 사전컨설팅", org: "감사원 사전컨설팅 처리사례", url: "https://www.bai.go.kr/proactive/consult/bbs/listBoardArticles.do?mdex=proactive033&bbsId=BBSMSTR_100000000062" },
   { type: "관보", org: "대한민국 전자관보", url: "https://gwanbo.go.kr/" },
-  { type: "교육부 훈령·지침", org: "교육부", url: "https://www.moe.go.kr/" },
-  { type: "연구재단 사업관리 규정", org: "한국연구재단", url: "https://www.nrf.re.kr/" },
+  { type: "교육부 훈령·지침", org: "교육부 소관법령정보", url: "https://www.moe.go.kr/sub/infoRenew.do?m=040402&page=040402&s=moe" },
+  { type: "연구재단 사업관리 규정", org: "한국연구재단 사업자료실", url: "https://www.nrf.re.kr/page/69?menuNo=69" },
 ];
 
 export function mapTopic(q: string): { law: LawEntry; why: string }[] {
