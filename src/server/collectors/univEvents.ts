@@ -7,7 +7,7 @@ import { collectNewsEvents } from "./univNews";
 const shiftDays = (ymd: string, n: number) => new Date(Date.parse(ymd) + n * 864e5).toISOString().slice(0, 10);
 import { htmlToText, politeFetch } from "../scrape";
 import { getItem } from "../db";
-import { findEventDate, parseBoard } from "./univBoard";
+import { findEventDate, parseBoard, titleEventDate } from "./univBoard";
 
 /**
  * 서울 소재 4년제·거점국립대 게시판에서 교육혁신 관련 행사(포럼·컨퍼런스·워크숍 등) 수집
@@ -76,7 +76,7 @@ async function collectBoard(b: Board): Promise<{ events: UnivEvent[]; result: Bo
       let fetched = false;
       if (prev && prev.rulesVersion === RULES_VERSION && (prev.detailFetched || !r.hasDetail)) {
         // 저장된 글도 현재 규칙으로 주제를 다시 매김
-        if (keepEvent(prev, true)) events.push({ ...prev, topics: classifyEvent(prev.title).topics, collectedAt: new Date().toISOString() });
+        if (keepEvent(prev, true)) events.push({ ...prev, eventDate: prev.eventDate ?? titleEventDate(prev.title, prev.postedAt) ?? undefined, topics: classifyEvent(prev.title).topics, collectedAt: new Date().toISOString() });
         continue;
       }
       if (r.hasDetail && details < MAX_DETAILS_PER_BOARD && (!isCandidate || candDetails < MAX_CANDIDATE_DETAILS)) {
@@ -89,7 +89,8 @@ async function collectBoard(b: Board): Promise<{ events: UnivEvent[]; result: Bo
       const c = classifyEvent(r.title, main);
       if (c.excluded || !c.types.length) continue;
       // 행사 일시: 게시일보다 한참 이전 날짜는 다른 글의 날짜로 보고 버림
-      let eventDate = fetched ? findEventDate(main) ?? undefined : undefined;
+      // 본문에 없으면(포스터 이미지·PDF만 있는 글) 제목의 "12/15(화)" 같은 날짜를 쓴다
+      let eventDate = (fetched ? findEventDate(main) : null) ?? titleEventDate(r.title, r.date) ?? undefined;
       if (eventDate && eventDate < shiftDays(r.date, -30)) eventDate = undefined;
       events.push({
         id, univ: b.univ, region: b.region, group: b.group, source: "board", fromInnov: b.kind === "innov", board: b.label, boardUrl: b.url,

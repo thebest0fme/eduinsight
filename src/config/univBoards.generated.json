@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T07:19:09.949Z",
+ "generatedAt": "2026-12-15T00:38:22.092Z",
  "source": "한국대학교육협의회 회원대학현황 + 각 대학 누리집 자동 탐색 (scripts/discover-boards.mts)",
  "universities": [
   {
@@ -7,8 +7,15 @@
    "home": "http://www.kaya.ac.kr",
    "type": "사립",
    "region": "경상남도",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "가야대학교 공지사항",
+     "url": "https://ctl.kaya.ac.kr/board/basic.do?bbsId=BBSMSTR_000000000223",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-09-03"
+    }
+   ]
   },
   {
    "univ": "가천대학교",
@@ -27,7 +34,7 @@
      "label": "연구소식",
      "url": "https://www.gachon.ac.kr/kor/1049/subview.do",
      "kind": "main",
-     "rows": 19,
+     "rows": 20,
      "latest": "2027-04-05"
     },
     {
@@ -35,7 +42,7 @@
      "url": "https://www.gachon.ac.kr/innovation/1695/subview.do",
      "kind": "innov",
      "rows": 10,
-     "latest": "2026-12-08"
+     "latest": "2026-12-15"
     }
    ]
   },
@@ -79,8 +86,8 @@
      "label": "교직과 새창열림",
      "url": "https://teaching.catholic.ac.kr/teaching/index.do",
      "kind": "innov",
-     "rows": 7,
-     "latest": "2026-12-08"
+     "rows": 8,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -101,8 +108,8 @@
      "label": "공지사항 공지사항",
      "url": "https://www.mtu.ac.kr/mtu/board/list.do?mId=156",
      "kind": "main",
-     "rows": 50,
-     "latest": "2026-12-09"
+     "rows": 48,
+     "latest": "2026-12-11"
     }
    ]
   },
@@ -136,9 +143,9 @@
     },
     {
      "label": "공지사항",
-     "url": "https://gangseo.ac.kr/kcua/boardList;jsessionid=1127A72E65554EA11112BAD32F216F9B?menuCode=BC0701",
+     "url": "https://gangseo.ac.kr/kcua/boardList;jsessionid=E9CC6DFD698F45CD9896B34744701649?menuCode=BC0701",
      "kind": "main",
-     "rows": 32,
+     "rows": 31,
      "latest": "2026-12-10"
     },
     {
@@ -147,6 +154,13 @@
      "kind": "innov",
      "rows": 4,
      "latest": "2026-12-01"
+    },
+    {
+     "label": "공지사항",
+     "url": "https://gangseo.ac.kr/kcua/boardList;jsessionid=1127A72E65554EA11112BAD32F216F9B?menuCode=BC0701",
+     "kind": "main",
+     "rows": 32,
+     "latest": "2026-12-10"
     }
    ]
   },
@@ -161,20 +175,20 @@
      "url": "https://www.kangwon.ac.kr/ko/bbs/715/list.do",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-09"
+     "latest": "2026-12-14"
     },
     {
      "label": "공지사항",
      "url": "https://www.kangwon.ac.kr/ko/bbs/504/list.do",
      "kind": "main",
-     "rows": 49,
-     "latest": "2026-12-10"
+     "rows": 43,
+     "latest": "2026-12-14"
     },
     {
      "label": "강릉공학교육혁신센터 강릉공학교육혁신센터 새창이동",
      "url": "https://icee-gw.kangwon.ac.kr/sites/icee/index.do",
      "kind": "innov",
-     "rows": 5,
+     "rows": 6,
      "latest": "2026-09-17"
     }
    ]
@@ -184,8 +198,22 @@
    "home": "http://www.konkuk.ac.kr",
    "type": "사립",
    "region": "서울특별시",
-   "boards": [],
-   "note": "접속 오류: The operation was aborted due to timeout"
+   "boards": [
+    {
+     "label": "건국대학교 교수학습센터 센터소식",
+     "url": "https://ctl.konkuk.ac.kr/ctl/16116/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-06-17"
+    },
+    {
+     "label": "건국대학교 교수학습센터 더보기 READ MORE 센터소식",
+     "url": "https://ctl.konkuk.ac.kr/ctl/16116/subview.do;jsessionid=E8551E88C580BEDE1B6E7DA9D95BF475?enc=Zm5jdDF8QEB8JTJGYmJzJTJGY3RsJTJGNTkzJTJGYXJ0Y2xMaXN0LmRvJTNG",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-06-17"
+    }
+   ]
   },
   {
    "univ": "건양대학교",
@@ -198,7 +226,7 @@
      "url": "https://www.konyang.ac.kr/cop/bbs/BBSMSTR_000000000582/selectBoardList.do",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업단",
@@ -251,14 +279,14 @@
      "url": "https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/list.action?bbs_cde=11&menu_idx=73",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-11"
     },
     {
      "label": "공지 공지",
      "url": "https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/list.action?bbs_cde=1&menu_idx=67",
      "kind": "main",
      "rows": 9,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -281,7 +309,7 @@
      "url": "https://kscms.ks.ac.kr/welcome/CMS/Board/Board.do?mCode=MN083",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-09"
+     "latest": "2026-12-14"
     },
     {
      "label": "BROWSE NEWS 새창열림",
@@ -304,8 +332,16 @@
    "home": "http://www.ikw.ac.kr",
    "type": "사립",
    "region": "경상북도",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "교수학습지원센터 홈페이지 공지사항 공지사항 바로가기",
+     "url": "https://www.ikw.ac.kr/ctl/board/list.tc?mn=3660&mngNo=235&pageSeq=2595&protocol=https",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-11-24"
+    }
+   ],
+   "note": "첫 화면은 못 읽음(첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)) · 교육혁신 부서 게시판만 연결"
   },
   {
    "univ": "경인교육대학교",
@@ -331,8 +367,8 @@
      "label": "교육혁신본부 새창열림",
      "url": "https://edu.ginue.ac.kr/fec/Main.do",
      "kind": "innov",
-     "rows": 7,
-     "latest": "2026-08-18"
+     "rows": 8,
+     "latest": "2026-10-26"
     }
    ]
   },
@@ -377,14 +413,7 @@
      "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
-    },
-    {
-     "label": "대학혁신지원사업 경희포럼",
-     "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200280",
-     "kind": "innov",
-     "rows": 9,
-     "latest": "2026-04-24"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업",
@@ -392,6 +421,13 @@
      "kind": "innov",
      "rows": 6,
      "latest": "2026-11-16"
+    },
+    {
+     "label": "대학혁신지원사업 경희포럼",
+     "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200280",
+     "kind": "innov",
+     "rows": 9,
+     "latest": "2026-04-24"
     }
    ]
   },
@@ -413,7 +449,14 @@
      "url": "https://www.kmu.ac.kr/uni/main/page.jsp?mnu_uid=141&",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
+    },
+    {
+     "label": "교수학습개발센터 공지사항",
+     "url": "https://kmuctl.kmu.ac.kr/kmuctl/28369/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-10-27"
     },
     {
      "label": "대학혁신지원사업총괄협의회 2026 혁 계명소식",
@@ -434,7 +477,7 @@
      "label": "공지사항",
      "url": "https://www.korea.ac.kr/ko/567/subview.do",
      "kind": "main",
-     "rows": 6,
+     "rows": 5,
      "latest": "2026-12-08"
     }
    ]
@@ -481,8 +524,8 @@
      "label": "알림광장",
      "url": "https://www.kw.ac.kr/ko/life/notice.jsp",
      "kind": "main",
-     "rows": 56,
-     "latest": "2026-12-09"
+     "rows": 64,
+     "latest": "2026-12-14"
     },
     {
      "label": "교육혁신원 새 창 열림 공지사항",
@@ -535,14 +578,14 @@
      "url": "https://www.kwu.ac.kr/mod/board/list.do?MID=KWU_P01020203",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-10-15"
+     "latest": "2026-12-11"
     },
     {
      "label": "알림마당",
      "url": "https://www.kwu.ac.kr/mod/board/list.do?MID=KWU_B06010101",
      "kind": "main",
-     "rows": 17,
-     "latest": "2026-12-09"
+     "rows": 18,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -584,6 +627,13 @@
    "type": "국립",
    "region": "경상북도",
    "boards": [
+    {
+     "label": "국립금오공과대학교 AX교수학습센터 공지사항 공지사항",
+     "url": "https://ctl.kumoh.ac.kr/ctl/sub0701.do",
+     "kind": "innov",
+     "rows": 7,
+     "latest": "2026-02-19"
+    },
     {
      "label": "KIT News KIT News",
      "url": "https://www.kumoh.ac.kr/ko/sub01_05_03.do",
@@ -649,8 +699,22 @@
    "home": "http://www.pknu.ac.kr",
    "type": "국립",
    "region": "부산광역시",
-   "boards": [],
-   "note": "접속 오류: The operation was aborted due to timeout"
+   "boards": [
+    {
+     "label": "국립부경대학교 | 교수학습지원팀 교수지원 알림 교수지원 알림",
+     "url": "https://ctl.pknu.ac.kr/ctl/3074",
+     "kind": "innov",
+     "rows": 19,
+     "latest": "2026-10-27"
+    },
+    {
+     "label": "국립부경대학교 | 교수학습지원팀 학습지원 알림 학습지원 알림",
+     "url": "https://ctl.pknu.ac.kr/ctl/3079",
+     "kind": "innov",
+     "rows": 20,
+     "latest": "2026-10-08"
+    }
+   ]
   },
   {
    "univ": "국립순천대학교",
@@ -709,7 +773,7 @@
      "url": "https://www.hanbat.ac.kr/bbs/BBSMSTR_000000000048/list.do?mno=sub06_0504",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-11-25"
+     "latest": "2026-12-11"
     },
     {
      "label": "[교육성과센터 서포터즈 김승완] 우리가 만들어가는 대학 생활 \"교육성과센터에서 운영하는 중간강의 점검, 핵심",
@@ -738,7 +802,7 @@
      "url": "https://research.kookmin.ac.kr/information/notice/",
      "kind": "main",
      "rows": 26,
-     "latest": "2026-11-10"
+     "latest": "2026-12-10"
     },
     {
      "label": "교수학습개발센터",
@@ -815,15 +879,15 @@
      "label": "행사안내",
      "url": "https://www.cu.ac.kr/index.php",
      "kind": "main",
-     "rows": 60,
-     "latest": "2026-12-10"
+     "rows": 61,
+     "latest": "2026-12-15"
     },
     {
      "label": "공지사항",
      "url": "https://www.cu.ac.kr/plaza/notice/notice",
      "kind": "main",
-     "rows": 37,
-     "latest": "2026-12-10"
+     "rows": 35,
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업 봉사공지",
@@ -852,7 +916,7 @@
      "url": "http://www.dnue.ac.kr/kor/CMS/Board/Board.do?mCode=MN168",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-15"
     }
    ]
   },
@@ -861,8 +925,22 @@
    "home": "http://www.daegu.ac.kr",
    "type": "사립",
    "region": "경상북도",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "공학교육혁신센터 새 창 열림",
+     "url": "https://icee.daegu.ac.kr/main",
+     "kind": "innov",
+     "rows": 13,
+     "latest": "2026-11-17"
+    },
+    {
+     "label": "교육혁신원 새 창 열림",
+     "url": "https://edu.daegu.ac.kr/main",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-12-14"
+    }
+   ]
   },
   {
    "univ": "대구예술대학교",
@@ -882,7 +960,7 @@
      "label": "행사&모집공지",
      "url": "https://www.dhu.ac.kr/pages/sub.htm?nav_code=dhu1574335890",
      "kind": "main",
-     "rows": 12,
+     "rows": 11,
      "latest": "2026-12-07"
     },
     {
@@ -893,11 +971,11 @@
      "latest": "2026-10-19"
     },
     {
-     "label": "노마드교육혁신처으로 노마드교육혁신처  공지사항",
-     "url": "https://www.dhu.ac.kr/HOME/inno/sub.htm?nav_code=inn1647845760",
+     "label": "대학혁신지원사업 대한대소식",
+     "url": "https://www.dhu.ac.kr/pages/sub.htm?nav_code=dhu1574335874",
      "kind": "innov",
-     "rows": 10,
-     "latest": "2026-04-22"
+     "rows": 26,
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신사업단 새창으로 대학혁신사업단 홈페이지가 열립니다.",
@@ -905,6 +983,13 @@
      "kind": "innov",
      "rows": 9,
      "latest": "2026-11-18"
+    },
+    {
+     "label": "노마드교육혁신처으로 노마드교육혁신처  공지사항",
+     "url": "https://www.dhu.ac.kr/HOME/inno/sub.htm?nav_code=inn1647845760",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-04-22"
     }
    ]
   },
@@ -930,6 +1015,13 @@
    "type": "사립",
    "region": "대전광역시",
    "boards": [
+    {
+     "label": "기초교육혁신센터 새 창",
+     "url": "https://www.dju.ac.kr/communicationclinic/main.do",
+     "kind": "innov",
+     "rows": 3,
+     "latest": "2026-10-19"
+    },
     {
      "label": "기초교육혁신센터 새 창 인공지능전공 새창",
      "url": "https://www.dju.ac.kr/aisw/main.do",
@@ -980,15 +1072,15 @@
      "label": "학술공지 더보기",
      "url": "https://www.dongguk.edu/article/HAKSULNOTICE/list",
      "kind": "main",
-     "rows": 16,
+     "rows": 10,
      "latest": "2026-10-13"
     },
     {
      "label": "행사공지 더보기",
      "url": "https://www.dongguk.edu/article/BUDDHISTEVENT/list",
      "kind": "main",
-     "rows": 16,
-     "latest": "2026-12-08"
+     "rows": 14,
+     "latest": "2026-12-12"
     },
     {
      "label": "교수학습혁신센터 새 창 열림",
@@ -1039,21 +1131,21 @@
      "url": "https://tu.ac.kr/tuhome/sub07_01_05.do",
      "kind": "main",
      "rows": 11,
-     "latest": "2026-12-09"
+     "latest": "2026-12-14"
     },
     {
      "label": "공지사항 공지사항",
      "url": "https://tu.ac.kr/tuhome/sub07_01_01.do",
      "kind": "main",
-     "rows": 12,
-     "latest": "2026-12-10"
+     "rows": 11,
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업 새창열림",
      "url": "https://www.tu.ac.kr/innovation/index.do",
      "kind": "innov",
-     "rows": 12,
-     "latest": "2026-12-11"
+     "rows": 15,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1062,8 +1154,43 @@
    "home": "http://www.dongseo.ac.kr",
    "type": "사립",
    "region": "부산광역시",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "공지/행사 더보기",
+     "url": "https://www.dongseo.ac.kr/kr/?pCode=MN2000191",
+     "kind": "main",
+     "rows": 21,
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "공지사항",
+     "url": "https://www.dongseo.ac.kr/kr/index.php?pCode=MN2000191",
+     "kind": "main",
+     "rows": 21,
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "대학혁신지원사업 학외공지",
+     "url": "https://www.dongseo.ac.kr/kr/index.php?pCode=square01",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-11-26"
+    },
+    {
+     "label": "대학혁신지원사업 공지사항",
+     "url": "https://www.dongseo.ac.kr/kr/index.php?pCode=MN2000194",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-12-14"
+    },
+    {
+     "label": "대학혁신지원사업 공지사항",
+     "url": "https://www.dongseo.ac.kr/kr/index.php?pCode=MN2000373",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-10-01"
+    }
+   ]
   },
   {
    "univ": "동신대학교",
@@ -1084,7 +1211,7 @@
      "url": "https://www.donga.ac.kr/community/events",
      "kind": "main",
      "rows": 20,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "법인 공지사항",
@@ -1098,7 +1225,7 @@
      "url": "http://teaching.donga.ac.kr/teaching/CMS/Board/Board.do?mCode=MN043",
      "kind": "innov",
      "rows": 10,
-     "latest": "2026-11-25"
+     "latest": "2026-12-14"
     },
     {
      "label": "교수학습개발센터 공지사항",
@@ -1126,8 +1253,8 @@
      "label": "공지안내",
      "url": "https://www.dyu.ac.kr/plaza/news/news-inform/",
      "kind": "main",
-     "rows": 28,
-     "latest": "2026-12-09"
+     "rows": 23,
+     "latest": "2026-12-14"
     },
     {
      "label": "교육혁신원 교육개발원 감염병 관련공지",
@@ -1151,16 +1278,44 @@
    "home": "http://www.ltu.ac.kr",
    "type": "사립",
    "region": "경기도",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "루터소식",
+     "url": "http://www.ltu.ac.kr/board/bbs/board.php?bo_table=H2231",
+     "kind": "main",
+     "rows": 3,
+     "latest": "2027-01-04"
+    }
+   ]
   },
   {
    "univ": "명지대학교",
    "home": "http://www.mju.ac.kr",
    "type": "사립",
    "region": "서울특별시",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "명지대학교 교수학습센터 공지사항",
+     "url": "https://ctl.mju.ac.kr/ctl/5259/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-10"
+    },
+    {
+     "label": "명지대학교 교수학습센터 더보기 공지사항",
+     "url": "https://ctl.mju.ac.kr/ctl/5259/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGY3RsJTJGNzkyJTJGYXJ0Y2xMaXN0LmRvJTNG",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-10"
+    },
+    {
+     "label": "명지대학교 대학혁신지원사업 공지사항",
+     "url": "https://innov.mju.ac.kr/innovation/1090/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-11"
+    }
+   ]
   },
   {
    "univ": "목원대학교",
@@ -1180,7 +1335,7 @@
      "url": "https://www.mokwon.ac.kr/kr/html/sub06/0601.html",
      "kind": "main",
      "rows": 15,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1195,7 +1350,7 @@
      "url": "https://www.mcu.ac.kr/bb/bbBoard.php?boardID=NOTICE&pageID=mcu0701000000",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-04"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업단보기 공지사항",
@@ -1224,7 +1379,7 @@
      "url": "https://www.pcu.ac.kr/kor/article/pmc-history-1-02",
      "kind": "main",
      "rows": 11,
-     "latest": "2026-12-08"
+     "latest": "2026-12-14"
     },
     {
      "label": "공지사항",
@@ -1234,18 +1389,18 @@
      "latest": "2026-12-01"
     },
     {
-     "label": "대학혁신지원사업 전국 평가 최우수(A 외부행사",
-     "url": "https://www.pcu.ac.kr/kor/article/Notify_3",
-     "kind": "innov",
-     "rows": 11,
-     "latest": "2026-12-10"
-    },
-    {
      "label": "교육혁신처 교수학습센터 새창이동",
      "url": "http://my.pcu.ac.kr/",
      "kind": "innov",
      "rows": 5,
      "latest": "2026-06-11"
+    },
+    {
+     "label": "대학혁신지원사업 전국 평가 최우수(A 외부행사",
+     "url": "https://www.pcu.ac.kr/kor/article/Notify_3",
+     "kind": "innov",
+     "rows": 11,
+     "latest": "2026-12-10"
     }
    ]
   },
@@ -1266,21 +1421,21 @@
      "label": "공지사항",
      "url": "https://www.bu.ac.kr/web/3442/subview.do",
      "kind": "main",
-     "rows": 24,
+     "rows": 16,
      "latest": "2026-12-08"
     },
     {
      "label": "교수학습개발원",
      "url": "https://www.bu.ac.kr/web/6478/subview.do",
      "kind": "innov",
-     "rows": 70,
+     "rows": 60,
      "latest": "2026-11-10"
     },
     {
      "label": "[채용] 교수학습개발원 대학혁신지원사 공지사항",
      "url": "https://www.bu.ac.kr/web/3448/subview.do",
      "kind": "innov",
-     "rows": 24,
+     "rows": 16,
      "latest": "2026-12-08"
     }
    ]
@@ -1296,7 +1451,7 @@
      "url": "https://www.cup.ac.kr/entrance/home/front/board/List295.do",
      "kind": "main",
      "rows": 14,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "일반공지",
@@ -1327,8 +1482,23 @@
    "home": "http://www.pusan.ac.kr",
    "type": "국립",
    "region": "부산광역시",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "부산대학교 교수학습지원센터 공지사항",
+     "url": "https://ctl.pusan.ac.kr/ctl/13296/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "부산대학교 교수학습지원센터 공지사항",
+     "url": "https://ctl.pusan.ac.kr/ctl/13302/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-11"
+    }
+   ],
+   "note": "첫 화면은 못 읽음(첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)) · 교육혁신 부서 게시판만 연결"
   },
   {
    "univ": "부산외국어대학교",
@@ -1336,7 +1506,7 @@
    "type": "사립",
    "region": "부산광역시",
    "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "note": "첫 화면 응답 오류(503)"
   },
   {
    "univ": "부산장신대학교",
@@ -1388,24 +1558,53 @@
    "home": "http://www.sangji.ac.kr",
    "type": "사립",
    "region": "강원특별자치도",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "상지대학교 교수학습개발센터 공지사항",
+     "url": "https://www.sangji.ac.kr/prog/bbsArticle/BBSMSTR_000000004608/list.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-11-20"
+    }
+   ]
   },
   {
    "univ": "서강대학교",
    "home": "http://www.sogang.ac.kr",
    "type": "사립",
    "region": "서울특별시",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "대학혁신추진단 공지사항",
+     "url": "https://innov.sogang.ac.kr/innov/10536/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-03"
+    },
+    {
+     "label": "대학혁신추진단 대학혁신추진단 News",
+     "url": "https://innov.sogang.ac.kr/innov/10522/subview.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-11-16"
+    }
+   ]
   },
   {
    "univ": "서경대학교",
    "home": "http://www.skuniv.ac.kr",
    "type": "사립",
    "region": "서울특별시",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "서경대학교 교수학습원 | 대학 교육의 공지사항 Notice",
+     "url": "https://ctl.skuniv.ac.kr/notice",
+     "kind": "innov",
+     "rows": 32,
+     "latest": "2026-12-14"
+    }
+   ],
+   "note": "첫 화면은 못 읽음(첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)) · 교육혁신 부서 게시판만 연결"
   },
   {
    "univ": "서울과학기술대학교",
@@ -1418,7 +1617,7 @@
      "url": "https://www.seoultech.ac.kr/service/info/notice",
      "kind": "main",
      "rows": 20,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1448,14 +1647,21 @@
      "label": "공지사항",
      "url": "https://admission.snu.ac.kr/undergraduate/notice?sc=y",
      "kind": "main",
-     "rows": 6,
+     "rows": 10,
      "latest": "2026-12-01"
     },
     {
      "label": "공지사항",
-     "url": "https://admission.snu.ac.kr/international/notice?sc=y",
+     "url": "https://admission.snu.ac.kr/transfer/notice?sc=y",
      "kind": "main",
-     "rows": 3,
+     "rows": 10,
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "교수학습지원 공지사항",
+     "url": "https://admission.snu.ac.kr/international/notice?sc=y",
+     "kind": "innov",
+     "rows": 10,
      "latest": "2026-11-20"
     }
    ]
@@ -1503,6 +1709,13 @@
      "kind": "main",
      "rows": 15,
      "latest": "2026-12-10"
+    },
+    {
+     "label": "교수학습개발센터 후원소식",
+     "url": "https://www.sjs.ac.kr/ht_ml/w_05ed/5300.php",
+     "kind": "innov",
+     "rows": 15,
+     "latest": "2026-04-14"
     }
    ]
   },
@@ -1542,8 +1755,29 @@
    "home": "https://www.sungkyul.ac.kr/",
    "type": "사립",
    "region": "경기도",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "공지사항",
+     "url": "https://www.sungkyul.ac.kr/skukr/342/subview.do",
+     "kind": "main",
+     "rows": 11,
+     "latest": "2026-12-14"
+    },
+    {
+     "label": "알림방",
+     "url": "https://www.sungkyul.ac.kr/skukr/368/subview.do",
+     "kind": "main",
+     "rows": 10,
+     "latest": "2026-09-02"
+    },
+    {
+     "label": "교육혁신지원센터",
+     "url": "https://www.sungkyul.ac.kr/sites/cei/index.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-07"
+    }
+   ]
   },
   {
    "univ": "성공회대학교",
@@ -1568,10 +1802,17 @@
    "region": "서울특별시",
    "boards": [
     {
+     "label": "News 게시판 더보기 News더보기",
+     "url": "https://www.sungshin.ac.kr/main_kor/10941/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbWFpbl9rb3IlMkYzMTkyJTJGYXJ0Y2xMaXN0LmRvJTNG",
+     "kind": "main",
+     "rows": 8,
+     "latest": "2026-12-11"
+    },
+    {
      "label": "교수학습지원 새 창",
      "url": "https://ctl.sungshin.ac.kr/",
      "kind": "innov",
-     "rows": 30,
+     "rows": 26,
      "latest": "2026-12-28"
     },
     {
@@ -1600,8 +1841,8 @@
      "label": "공지사항",
      "url": "https://www.semyung.ac.kr/prog/vwBoard/bbs01/kor/sub08_02_01/list.do",
      "kind": "main",
-     "rows": 20,
-     "latest": "2026-12-10"
+     "rows": 16,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1616,7 +1857,7 @@
      "url": "https://library.sejong.ac.kr/",
      "kind": "main",
      "rows": 8,
-     "latest": "2026-12-08"
+     "latest": "2027-01-29"
     },
     {
      "label": "법인 공지사항 법인 공지사항",
@@ -1624,6 +1865,13 @@
      "kind": "main",
      "rows": 3,
      "latest": "2026-12-07"
+    },
+    {
+     "label": "교육혁신처 공지사항 공지사항",
+     "url": "https://www.sejong.ac.kr/kor/intro/notice1.do",
+     "kind": "innov",
+     "rows": 12,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1646,7 +1894,7 @@
      "url": "https://www.songwon.ac.kr/sb/SE_Board.asp?boardID=NOTICE&pgKey=64",
      "kind": "main",
      "rows": 15,
-     "latest": "2026-12-08"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신사업단 새창",
@@ -1675,8 +1923,8 @@
      "label": "공지사항",
      "url": "https://www.suwon.ac.kr/index.html?menuno=674",
      "kind": "main",
-     "rows": 37,
-     "latest": "2026-12-10"
+     "rows": 39,
+     "latest": "2026-12-14"
     },
     {
      "label": "학과공지",
@@ -1689,8 +1937,8 @@
      "label": "대학혁신지원사업단",
      "url": "https://inno.suwon.ac.kr/",
      "kind": "innov",
-     "rows": 3,
-     "latest": "2026-06-09"
+     "rows": 4,
+     "latest": "2026-06-08"
     }
    ]
   },
@@ -1713,6 +1961,13 @@
      "kind": "main",
      "rows": 11,
      "latest": "2026-12-07"
+    },
+    {
+     "label": "대학혁신단 | 숙명여자대학교 공지사항",
+     "url": "https://eduinno.sookmyung.ac.kr/eduinno/guide/notice.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-10"
     }
    ]
   },
@@ -1735,28 +1990,28 @@
      "url": "https://scatch.ssu.ac.kr/%ea%b3%b5%ec%a7%80%ec%82%ac%ed%95%ad/",
      "kind": "main",
      "rows": 15,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "공지사항 공지사항",
      "url": "https://scatch.ssu.ac.kr/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/",
      "kind": "main",
      "rows": 15,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "교수학습혁신센터",
      "url": "https://ctl.ssu.ac.kr/",
      "kind": "innov",
      "rows": 5,
-     "latest": "2026-09-23"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학교육혁신원",
      "url": "https://iihe.ssu.ac.kr/",
      "kind": "innov",
      "rows": 10,
-     "latest": "2026-11-20"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1799,22 +2054,29 @@
      "label": "행사모집",
      "url": "https://www.silla.ac.kr/ko/index.php?pCode=evtboard",
      "kind": "main",
-     "rows": 14,
-     "latest": "2026-12-09"
+     "rows": 15,
+     "latest": "2026-12-10"
     },
     {
      "label": "공지사항",
      "url": "https://www.silla.ac.kr/ko/index.php?pCode=anotice",
      "kind": "main",
-     "rows": 16,
-     "latest": "2026-12-01"
+     "rows": 17,
+     "latest": "2026-12-10"
+    },
+    {
+     "label": "융합기술공학과",
+     "url": "https://cte.silla.ac.kr/cte/",
+     "kind": "innov",
+     "rows": 4,
+     "latest": "2026-12-14"
     },
     {
      "label": "신라대, 예비교원 AI 교육성과 공유하는 ‘2026 AI Edu Expo’ 개최 2026.12.08 신라대,",
      "url": "https://www.silla.ac.kr/cyber/index.php?pCode=sillanews&mode=view&idx=2422",
      "kind": "innov",
      "rows": 4,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1836,7 +2098,7 @@
      "url": "https://www.shinhan.ac.kr/kr/194/subview.do",
      "kind": "main",
      "rows": 11,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업단 공지사항",
@@ -1907,8 +2169,8 @@
      "label": "공지사항 공지사항",
      "url": "https://www.ajou.ac.kr/kr/ajou/notice.do",
      "kind": "main",
-     "rows": 28,
-     "latest": "2027-01-22"
+     "rows": 30,
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1922,15 +2184,15 @@
      "label": "공지사항 공지사항",
      "url": "https://www.anyang.ac.kr/main/communication/notice.do",
      "kind": "main",
-     "rows": 31,
-     "latest": "2026-12-10"
+     "rows": 25,
+     "latest": "2026-12-14"
     },
     {
      "label": "학교소식 학교소식",
      "url": "https://www.anyang.ac.kr/main/communication/school-news.do",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -1952,8 +2214,8 @@
      "label": "학교소식 학교소식",
      "url": "https://www.yu.ac.kr/main/intro/yu-news.do",
      "kind": "main",
-     "rows": 14,
-     "latest": "2026-12-10"
+     "rows": 16,
+     "latest": "2026-12-15"
     },
     {
      "label": "교직이수·평생교육사 새창열림",
@@ -2020,7 +2282,7 @@
      "url": "https://www.jesus.ac.kr/main/?menu=56",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -2050,7 +2312,7 @@
      "url": "https://www.yongin.ac.kr/cmn/board/SYSTEM_DEFAULT000001/noticeList.do?currentMenuNo=106100000",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -2081,14 +2343,14 @@
      "url": "https://icee.ulsan.ac.kr/icee/4227",
      "kind": "innov",
      "rows": 22,
-     "latest": "2026-11-26"
+     "latest": "2026-12-11"
     },
     {
      "label": "교무처교직팀열림 공지사항 공지사항",
      "url": "https://teaching.ulsan.ac.kr/teaching/3843",
      "kind": "innov",
      "rows": 22,
-     "latest": "2026-10-21"
+     "latest": "2026-12-21"
     }
    ]
   },
@@ -2127,8 +2389,22 @@
    "home": "https://www.u1.ac.kr/",
    "type": "사립",
    "region": "충청북도",
-   "boards": [],
-   "note": "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)"
+   "boards": [
+    {
+     "label": "교수학습개발센터 교수지원 공지사항 교수지원 공지사항",
+     "url": "https://ctl.u1.ac.kr/ctl/community/faculty-notice.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-08-14"
+    },
+    {
+     "label": "교수학습개발센터 학습지원 공지사항 학습지원 공지사항",
+     "url": "https://ctl.u1.ac.kr/ctl/community/learning-notice.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-08"
+    }
+   ]
   },
   {
    "univ": "육군사관학교",
@@ -2172,7 +2448,7 @@
      "url": "https://teaching.inje.ac.kr/teaching/index.do",
      "kind": "innov",
      "rows": 11,
-     "latest": "2026-12-07"
+     "latest": "2027-01-07"
     }
    ]
   },
@@ -2195,13 +2471,13 @@
      "url": "https://www.inu.ac.kr/inu/13580/subview.do",
      "kind": "main",
      "rows": 41,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     },
     {
      "label": "교육혁신원 새창",
      "url": "https://ctl.inu.ac.kr/",
      "kind": "innov",
-     "rows": 25,
+     "rows": 24,
      "latest": "2027-01-05"
     }
    ]
@@ -2212,6 +2488,27 @@
    "type": "사립",
    "region": "인천광역시",
    "boards": [
+    {
+     "label": "행사/세미나",
+     "url": "https://www.inha.ac.kr/kr/956/subview.do",
+     "kind": "main",
+     "rows": 9,
+     "latest": "2026-12-26"
+    },
+    {
+     "label": "더보기 특강더보기",
+     "url": "https://www.inha.ac.kr/kr/950/subview.do;jsessionid=DC52E8E46D0CDB4AECF8255E5DB0B56E?enc=Zm5jdDF8QEB8JTJGYmJzJTJGa3IlMkY4JTJGYXJ0Y2xMaXN0LmRvJTNGYmJzQ2xTZXElM0Q3OCUyNg%3D%3D",
+     "kind": "main",
+     "rows": 24,
+     "latest": "2026-12-14"
+    },
+    {
+     "label": "교수학습개발센터 새창",
+     "url": "https://ctlt.inha.ac.kr/",
+     "kind": "innov",
+     "rows": 20,
+     "latest": "2026-12-04"
+    },
     {
      "label": "더보기 특강더보기",
      "url": "https://www.inha.ac.kr/kr/950/subview.do;jsessionid=DBA5BA77630D258B36FAEE0BCB0201D4?enc=Zm5jdDF8QEB8JTJGYmJzJTJGa3IlMkY4JTJGYXJ0Y2xMaXN0LmRvJTNGYmJzQ2xTZXElM0Q3OCUyNg%3D%3D",
@@ -2225,13 +2522,6 @@
      "kind": "main",
      "rows": 23,
      "latest": "2026-12-10"
-    },
-    {
-     "label": "교수학습개발센터 새창",
-     "url": "https://ctlt.inha.ac.kr/",
-     "kind": "innov",
-     "rows": 20,
-     "latest": "2026-12-04"
     }
    ]
   },
@@ -2254,14 +2544,14 @@
      "url": "https://cnutoday.jnu.ac.kr/WebApp/web/HOM/COM/Board/board.aspx?boardID=147",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-09"
+     "latest": "2026-12-11"
     },
     {
      "label": "교육혁신본부",
      "url": "https://ile.jnu.ac.kr/",
      "kind": "innov",
      "rows": 28,
-     "latest": "2026-12-08"
+     "latest": "2026-12-11"
     }
    ]
   },
@@ -2277,6 +2567,13 @@
      "kind": "main",
      "rows": 12,
      "latest": "2026-07-07"
+    },
+    {
+     "label": "공학교육혁신센터 새 창 열림",
+     "url": "https://icee.jbnu.ac.kr/icee/index.do",
+     "kind": "innov",
+     "rows": 16,
+     "latest": "2026-12-24"
     }
    ]
   },
@@ -2293,8 +2590,23 @@
    "home": "http://www.jj.ac.kr",
    "type": "사립",
    "region": "전북특별자치도",
-   "boards": [],
-   "note": "첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)"
+   "boards": [
+    {
+     "label": "전주대학교 교수학습개발센터 공지사항 공지사항",
+     "url": "https://ctl.jj.ac.kr/ctl/professor/notice.do",
+     "kind": "innov",
+     "rows": 3,
+     "latest": "2026-08-19"
+    },
+    {
+     "label": "전주대학교 교수학습개발센터 공지사항 공지사항",
+     "url": "https://ctl.jj.ac.kr/ctl/learning/notice.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-01"
+    }
+   ],
+   "note": "첫 화면은 못 읽음(첫 화면 링크가 거의 없음(JavaScript로 그려지는 화면일 가능성)) · 교육혁신 부서 게시판만 연결"
   },
   {
    "univ": "제주국제대학교",
@@ -2336,22 +2648,22 @@
      "label": "공지사항 -->",
      "url": "https://www3.chosun.ac.kr/chosun/217/subview.do",
      "kind": "main",
-     "rows": 12,
-     "latest": "2026-12-09"
+     "rows": 11,
+     "latest": "2026-12-14"
     },
     {
-     "label": "[홍보]「겨울방학 미국 TEFL(Te 공지(Notice) -->",
+     "label": "[추가모집3차] 2026학년도 동계  공지(Notice) -->",
      "url": "https://www3.chosun.ac.kr/global/439/subview.do",
      "kind": "innov",
      "rows": 10,
-     "latest": "2026-12-04"
+     "latest": "2026-12-10"
     },
     {
-     "label": "[홍보]「겨울방학 미국 TEFL(Te (Int’l)Notice -->",
+     "label": "[추가모집3차] 2026학년도 동계  (Int’l)Notice -->",
      "url": "https://www3.chosun.ac.kr/global/2631/subview.do",
      "kind": "innov",
      "rows": 12,
-     "latest": "2026-12-07"
+     "latest": "2026-12-15"
     }
    ]
   },
@@ -2365,7 +2677,7 @@
      "label": "교수학습지원센터 새창으로 열림",
      "url": "https://inedu.joongbu.ac.kr/",
      "kind": "innov",
-     "rows": 11,
+     "rows": 10,
      "latest": "2026-12-07"
     }
    ]
@@ -2380,8 +2692,8 @@
      "label": "대학혁신지원사업 대학혁신지원사업 새창열기",
      "url": "https://innovation.cau.ac.kr/",
      "kind": "innov",
-     "rows": 14,
-     "latest": "2026-12-09"
+     "rows": 16,
+     "latest": "2026-12-22"
     }
    ]
   },
@@ -2428,7 +2740,7 @@
      "url": "https://www.cs.ac.kr/board/board_community1",
      "kind": "main",
      "rows": 20,
-     "latest": "2026-12-10"
+     "latest": "2026-12-15"
     }
    ]
   },
@@ -2482,8 +2794,8 @@
      "label": "공지사항 공지사항 - 페이지이동",
      "url": "https://www.chugye.ac.kr/mbs/university/jsp/board/list.jsp?boardId=6784&id=university_050100000000",
      "kind": "main",
-     "rows": 18,
-     "latest": "2026-12-09"
+     "rows": 16,
+     "latest": "2026-12-11"
     },
     {
      "label": "학교소식 학교소식 - 페이지이동",
@@ -2518,8 +2830,15 @@
      "label": "대학공지 새창열림",
      "url": "https://www.cnue.ac.kr/cnue/news/notice01.do",
      "kind": "main",
-     "rows": 11,
-     "latest": "2026-11-24"
+     "rows": 12,
+     "latest": "2026-12-10"
+    },
+    {
+     "label": "교육혁신원 공지사항 공지사항",
+     "url": "https://ctl.cnue.ac.kr/ctl/board/notice.do",
+     "kind": "innov",
+     "rows": 12,
+     "latest": "2026-06-18"
     }
    ]
   },
@@ -2528,8 +2847,23 @@
    "home": "http://www.cnu.ac.kr",
    "type": "국립",
    "region": "대전광역시",
-   "boards": [],
-   "note": "robots.txt가 첫 화면 수집 금지"
+   "boards": [
+    {
+     "label": "충남대학교 교육혁신본부 알림마당",
+     "url": "https://ile.cnu.ac.kr/ile/community/notice.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "충남대학교 컴퓨터융합학부 인공지능학과 인공지능학과",
+     "url": "https://ai.cnu.ac.kr/ai/index.do",
+     "kind": "innov",
+     "rows": 6,
+     "latest": "2026-12-07"
+    }
+   ],
+   "note": "첫 화면은 못 읽음(robots.txt가 첫 화면 수집 금지) · 교육혁신 부서 게시판만 연결"
   },
   {
    "univ": "충북대학교",
@@ -2611,7 +2945,7 @@
      "url": "https://www.knue.ac.kr/www/selectBbsNttList.do?bbsNo=25&key=806",
      "kind": "main",
      "rows": 11,
-     "latest": "2026-12-09"
+     "latest": "2026-12-14"
     },
     {
      "label": "행사·세미나 2026-11-27 20 행사·세미나 선택됨",
@@ -2656,15 +2990,22 @@
      "label": "공지안내",
      "url": "https://www.hufs.ac.kr/hufs/11281/subview.do",
      "kind": "main",
-     "rows": 16,
-     "latest": "2026-12-10"
+     "rows": 17,
+     "latest": "2026-12-14"
     },
     {
      "label": "외대소식",
      "url": "https://www.hufs.ac.kr/hufs/11403/subview.do",
      "kind": "main",
      "rows": 16,
-     "latest": "2026-12-10"
+     "latest": "2026-12-11"
+    },
+    {
+     "label": "교육혁신원",
+     "url": "https://iei.hufs.ac.kr/iei/index.do",
+     "kind": "innov",
+     "rows": 10,
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업 기금 소식 새창",
@@ -2672,13 +3013,6 @@
      "kind": "innov",
      "rows": 10,
      "latest": "2026-11-24"
-    },
-    {
-     "label": "교육혁신원",
-     "url": "https://iei.hufs.ac.kr/iei/index.do",
-     "kind": "innov",
-     "rows": 10,
-     "latest": "2026-12-04"
     }
    ]
   },
@@ -2777,7 +3111,7 @@
      "url": "https://www.hallym.ac.kr/hallym/1134/subview.do",
      "kind": "main",
      "rows": 10,
-     "latest": "2027-02-02"
+     "latest": "2026-12-10"
     },
     {
      "label": "교직과정 공지사항",
@@ -2815,7 +3149,7 @@
      "url": "https://hansei.ac.kr/view.do?no=11698",
      "kind": "main",
      "rows": 23,
-     "latest": "2026-12-08"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -2868,8 +3202,8 @@
      "label": "협성소식",
      "url": "https://www.uhs.ac.kr/uhs/155/subview.do",
      "kind": "main",
-     "rows": 9,
-     "latest": "2026-12-10"
+     "rows": 10,
+     "latest": "2026-12-15"
     },
     {
      "label": "대학혁신지원사업단",
@@ -2898,14 +3232,14 @@
      "url": "https://www.honam.ac.kr/UniNews",
      "kind": "main",
      "rows": 12,
-     "latest": "2026-12-10"
+     "latest": "2027-01-28"
     },
     {
      "label": "공지사항",
      "url": "https://www.honam.ac.kr/AllNotice",
      "kind": "main",
      "rows": 12,
-     "latest": "2026-12-10"
+     "latest": "2026-12-11"
     }
    ]
   },
@@ -2944,7 +3278,7 @@
      "url": "https://www.hongik.ac.kr/kr/newscenter/event-contest.do",
      "kind": "main",
      "rows": 10,
-     "latest": "2026-12-16"
+     "latest": "2026-12-28"
     },
     {
      "label": "행사/공모전공지 바로가기",
@@ -2958,7 +3292,7 @@
      "url": "https://www.hongik.ac.kr/kr/education/notice-undergrad.do?mode=list&srCategoryId=534&srStartDt=&srEndDt=&srSearchKey=article_title&srSearchVal=",
      "kind": "innov",
      "rows": 10,
-     "latest": "2026-12-04"
+     "latest": "2026-12-14"
     },
     {
      "label": "대학혁신지원사업단 새창열림",
@@ -2972,7 +3306,7 @@
      "url": "https://ctl1.hongik.ac.kr/ctl1/index.do",
      "kind": "innov",
      "rows": 15,
-     "latest": "2026-12-10"
+     "latest": "2026-12-14"
     }
    ]
   },
@@ -2986,21 +3320,21 @@
      "label": "공지사항",
      "url": "https://www.hsmu.ac.kr/web/contents/HSMU40101000.do",
      "kind": "main",
-     "rows": 24,
+     "rows": 22,
      "latest": "2026-12-07"
     },
     {
      "label": "이사회 회의공지",
      "url": "https://www.hsmu.ac.kr/web/contents/HSMU10102000.do",
      "kind": "main",
-     "rows": 20,
+     "rows": 18,
      "latest": "2026-12-07"
     },
     {
      "label": "교수학습센터",
      "url": "https://www.hsmu.ac.kr/web/contents/HSMU30206010.do",
      "kind": "innov",
-     "rows": 19,
+     "rows": 17,
      "latest": "2026-12-07"
     }
    ]

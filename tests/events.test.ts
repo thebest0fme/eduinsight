@@ -273,3 +273,21 @@ describe("언론 보도로 행사 보완 (2026-12-11)", () => {
     expect(out[0].eventDate).toBe("2026-12-16");
   });
 });
+
+describe("부산대 미래수업포럼 누락 대응 (2026-12-15)", () => {
+  it("교수학습지원센터 공지 제목은 대상 (실제 사례)", () => {
+    const c = classifyEvent("12/15(화) 2026학년도 미래수업포럼 개최 안내");
+    expect(c.relevant).toBe(true);
+    expect(c.topics).toContain("수업·교수법 혁신");
+  });
+  it("본문이 포스터뿐이면 제목의 날짜를 행사일로 (연도는 게시일 기준)", async () => {
+    const { titleEventDate } = await import("@/server/collectors/univBoard");
+    expect(titleEventDate("12/15(화) 2026학년도 미래수업포럼 개최 안내", "2026-12-02")).toBe("2026-12-15");
+    expect(titleEventDate("[1.14(수)] 교수법 혁신 포럼", "2026-12-20")).toBe("2027-01-14");
+    expect(titleEventDate("12월 16일(수) 교육혁신 세미나", "2026-12-01")).toBe("2026-12-16");
+    expect(titleEventDate("교육혁신 포럼 2026.12.18 개최", "2026-12-01")).toBe("2026-12-18");
+    // 요일·괄호 표시가 없는 숫자는 날짜로 보지 않음
+    expect(titleEventDate("AI 1.5 시대의 대학 교육혁신 포럼", "2026-12-01")).toBeNull();
+    expect(titleEventDate("제3회 교육혁신 포럼", "2026-12-01")).toBeNull();
+  });
+});

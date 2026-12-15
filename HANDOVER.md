@@ -58,6 +58,8 @@
 - 바뀐 파일: `README.md`, `HANDOVER.md`, `DATA_SOURCES.md`, `scripts/collect.mts`, `src/config/univEvents.ts`, `src/server/http.ts`, `src/server/sources/registry.ts`, `src/lib/engine/events.ts`, `src/server/collectors/univBoard.ts`, `src/server/collectors/univEvents.ts`, `src/server/sources/collections.ts`, `src/components/EventsView.tsx`, `src/components/prefs.tsx`, `src/components/ui.tsx`, `tests/events.test.ts`
 - 가장 쉬운 방법: `github-upload`의 `src`·`scripts`·`tests` 폴더와 `README.md`·`HANDOVER.md`·`DATA_SOURCES.md`를 한 번에 올림(80개, 100개 제한 안)
 
+**2026-12-15 갱신분:** `scripts/discover-boards.mts`, `src/config/univEvents.ts`, `src/config/univBoards.generated.json`, `src/server/collectors/univBoard.ts`, `src/server/collectors/univEvents.ts`, `src/server/collectors/univNews.ts`, `tests/events.test.ts`, `README.md`, `HANDOVER.md` → 올리는 방법은 같음(`src`·`scripts`·`tests` 폴더 + 최상위 .md 3개)
+
 공개 사이트의 사업공고 메뉴는 `public/data/announcements-moe.json`을 읽습니다. 이 파일은 업로드 후 첫 Actions 실행(`npm run collect`) 때 만들어집니다.
 
 ## 5. 결정된 사용자 기준
@@ -96,4 +98,10 @@
   - 구현: `src/server/collectors/univNews.ts`(RSS 읽기, 제목에 같은 분류 규칙, 기관 찾기는 `config/univEvents.ts`의 `findOrg`·`ORGS`), `collectUnivEvents`에 합침(별도 수집 종류 없이 "univ"로 저장). 공개 여부는 항상 "확인 필요"(기사 요약의 "○○대학교 교수"를 학내 대상으로 오판하지 않도록 요약은 판단에 안 씀). 중복 제거는 `lib/engine/events.ts`의 `dedupeEvents`(게시판 > 협의체 > 언론, 같은 기관·30일 이내·제목 유사도 0.5), 수집 때와 목록 만들 때 모두 적용. 화면에 "언론 보도"·"게시판 미연결 대학" 표시, "언론 보도만"·"게시판 원문만" 필터
   - 검증: 타입 검사·테스트 89개·빌드 통과. 실제 수집: 언론 RSS 6곳 모두 접속, 보도 11건(기본 주제 2건: 서강대 AI중심대학 교육 성과 공유, 한국전문대학교양교육협의회 세미나). 개발 서버에서 "언론 보도만" 필터 확인
   - 한계: RSS는 최근 약 50건만 주므로 하루 한 번 수집이 쌓여야 범위가 넓어짐. 기관을 제목에서 찾으므로 틀릴 수 있음(목록에 없는 단체는 제목의 ○○협의회·○○학회 이름을 씀)
+- **2026-12-15** 사용자 문의: 부산대 교수학습지원센터 '미래수업포럼: AI+X, 전공을 넘어 교육의 새로운 가능성으로'(12/15)가 누락
+  - 원인: 분류 규칙은 문제 없음(제목 "12/15(화) 2026학년도 미래수업포럼 개최 안내" → 포럼 + 수업·교수법 혁신). 수집 범위 문제였음. ① 부산대 본부 첫 화면이 JavaScript라 자동 탐색이 게시판을 하나도 못 찾았고, 수동 목록에는 본부 공지/참여 게시판만 있었음 ② 자동 탐색은 첫 화면 링크로만 교육혁신 부서를 찾음 ③ 부서 사이트에서도 행사 이름 메뉴(미래수업포럼·학습성과포럼 등 소개 페이지) 5개가 시도 몫을 다 써서 공지 게시판까지 못 감 ④ 센터 루트(/)는 스크립트로 사이트를 고르고, 스크립트가 없을 때 가는 주소는 다른 사이트임
+  - 조치: `MANUAL_BOARDS`에 부산대 교수학습지원센터 교수 공지사항 추가. `discover-boards.mts`: 첫 화면을 못 읽거나 교육혁신 부서를 못 찾으면 ctl·tlc·ile·celt·cte·iihe·innov·eduinno·ctl2 하위 도메인과 `/{sub}/index.do`·`/sites/{sub}/index.do`를 직접 열어 봄, 부서 사이트에서 행사 메뉴 3개 + 공지 3개로 몫을 나눔. 제목의 "12/15(화)" 같은 날짜를 행사일로 사용(`titleEventDate`, 본문이 포스터뿐인 글). 자동 탐색이 http로 찾은 게시판은 https로 읽음
+  - 전체 재탐색(백업: scratchpad의 univBoards.generated.backup-1215.json, 이번에 못 읽은 이전 게시판 22개는 합쳐서 보존): 게시판 연결 대학 85→101곳, 게시판 205→252개, 교육혁신 부서 게시판 보유 56→77곳. 새로 연결: 부산대·건국대·명지대·서강대·충남대·전주대·국립부경대 교수학습/혁신 부서 등 30곳
+  - 검증: 타입 검사·테스트 91개·빌드 통과. 실제 수집에서 미래수업포럼 수집 확인(행사일 2026-12-15), 기본 주제 행사 16→24건. http→https로 대구교대·덕성여대·배재대 게시판 3개 추가로 읽힘(동아대 2개는 robots.txt 금지, 루터대는 https 없음)
+  - 남은 것: 자동 탐색이 학과 게시판(충남대 인공지능학과, 신라대 융합기술공학과)이나 후원소식 같은 관련 없는 게시판도 일부 골랐음. 분류 규칙이 걸러 내므로 결과에는 영향이 적지만 수집 요청은 늘어남
   - 한계(앞 작업): 내 주제어는 제목에 행사 형태(포럼·세미나 등)가 있는 글만 찾음. "학술대회"처럼 넓은 말은 대학 홍보 기사도 함께 걸림. 서울대 교수학습개발센터(ctl.snu.ac.kr)는 접속 실패로 미추가, 서울대 SNU 캘린더는 목록을 1건만 읽어 미추가

@@ -99,7 +99,9 @@ function pickBoards(ls: Link[], domain: string, kind: Found["kind"]): Link[] {
   const ev = same.filter((l) => EVENT_BOARD.test(l.text));
   const no = same.filter((l) => NOTICE_BOARD.test(l.text) && !EVENT_BOARD.test(l.text));
   const uniq = (a: Link[]) => a.filter((l, i) => a.findIndex((x) => x.url === l.url) === i);
-  return uniq(kind === "innov" ? [...ev, ...no].slice(0, 5) : [...ev.slice(0, 3), ...no.slice(0, 3)]);
+  // 행사 이름 메뉴(미래수업포럼 등)는 소개 페이지인 경우가 많아, 공지 게시판 몫을 따로 남긴다
+  // (2026-12-15 부산대: 행사 메뉴 5개가 몫을 다 써서 공지사항 게시판을 못 찾음)
+  return uniq([...ev.slice(0, 3), ...no.slice(0, 3)]);
 }
 
 /**
@@ -140,6 +142,41 @@ async function openHome(raw: string): Promise<{ url: string; text: string } | { 
   return { note: lastNote };
 }
 
+/**
+ * 교육혁신 담당 부서 사이트를 흔한 주소로 직접 찾아보기
+ * 대학 첫 화면이 JavaScript로 그려지거나 부서 링크가 없으면 위 방법으로는 못 찾는다(2026-12-15 부산대 미래수업포럼 누락 사례:
+ * 부산대 첫 화면이 JavaScript라 교수학습지원센터 ctl.pusan.ac.kr를 찾지 못함). 그래서 ctl.학교도메인 같은 흔한 주소를 열어 본다.
+ */
+const INNOV_GUESS = ["ctl", "tlc", "ile", "celt", "cte", "iihe", "innov", "eduinno", "ctl2"];
+async function guessInnov(domain: string): Promise<Found[]> {
+  const found: Found[] = [];
+  for (const sub of INNOV_GUESS) {
+    if (found.length >= 3) break;
+    const origin = `https://${sub}.${domain}`;
+    try {
+      // 루트(/)가 스크립트로 사이트를 고르는 대학 CMS(K2Web 등)는 /ctl/index.do 같은 사이트 주소를 직접 연다
+      let h: { status: number; url: string; text: string } | null = null;
+      let ls: Link[] = [];
+      for (const p of ["/", `/${sub}/index.do`, `/sites/${sub}/index.do`]) {
+        if (!(await allowed(origin + p))) continue;
+        const x = await get(origin + p);
+        if (x.status >= 400 || !new URL(x.url).hostname.endsWith(domain)) continue;
+        const xl = links(x.text, x.url);
+        if (xl.length >= 10) { h = x; ls = xl; break; }
+      }
+      if (!h) continue;
+      const siteName = (h.text.match(/<title[^>]*>([^<]{2,60})<\/title>/i)?.[1] ?? sub).replace(/\s+/g, " ").trim().slice(0, 20);
+      // 첫 화면의 "더보기" 링크는 대개 게시판 목록 그 자체다
+      for (const l of pickBoards(ls.map((x) => ({ ...x, text: x.text.replace(/\s*더\s*보기\s*$/, "") })), domain, "innov")) {
+        if (found.length >= 3) break;
+        const f = await testBoard(`${siteName} ${l.text}`.trim(), l.url, "innov");
+        if (f && !found.some((x) => x.url === f.url)) found.push(f);
+      }
+    } catch { /* 주소 없음(DNS 실패 등): 다음 후보 */ }
+  }
+  return found;
+}
+
 interface Univ { univ: string; home: string; type: string; region: string }
 interface Result extends Univ { boards: Found[]; note?: string }
 
@@ -147,7 +184,11 @@ async function discover(u: Univ): Promise<Result> {
   const res: Result = { ...u, boards: [] };
   try {
     const h = await openHome(u.home);
-    if ("note" in h) return { ...res, note: h.note };
+    if ("note" in h) {
+      // 첫 화면을 못 읽어도 교육혁신 부서 사이트는 흔한 주소로 찾아본다
+      const guessed = await guessInnov(baseDomain(new URL(u.home.replace(/^http:\/\//, "https://")).hostname));
+      return guessed.length ? { ...res, boards: guessed, note: `첫 화면은 못 읽음(${h.note}) · 교육혁신 부서 게시판만 연결` } : { ...res, note: h.note };
+    }
     const domain = baseDomain(new URL(h.url).hostname);
     const ls = links(h.text, h.url);
 
@@ -182,6 +223,8 @@ async function discover(u: Univ): Promise<Result> {
         }
       } catch { /* 다음 사이트 */ }
     }
+    // 3) 첫 화면에서 교육혁신 부서 게시판을 못 찾았으면 흔한 주소(ctl.학교도메인 등)로 찾아본다
+    if (!found.some((f) => f.kind === "innov")) found.push(...await guessInnov(domain));
     const seen = new Set<string>();
     res.boards = found.filter((f) => (seen.has(f.url) ? false : (seen.add(f.url), true)));
     if (!res.boards.length) res.note = "읽을 수 있는 게시판을 찾지 못함(robots 금지·JavaScript 화면·구조 미지원)";

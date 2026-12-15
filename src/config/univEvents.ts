@@ -36,6 +36,8 @@ export const MANUAL_BOARDS: Board[] = [
   U("경상국립대학교", "경상남도", "공지사항", "https://www.gnu.ac.kr/main/na/ntt/selectNttList.do?mi=1126&bbsId=1028"),
   U("경상국립대학교", "경상남도", "학술/행사", "https://www.gnu.ac.kr/main/na/ntt/selectNttList.do?mi=1131&bbsId=1032"),
   U("부산대학교", "부산광역시", "공지/참여", "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN095"),
+  // 2026-12-15 추가: 미래수업포럼 등 교수 대상 행사는 교수학습지원센터에만 게시됨 (본부 첫 화면이 JavaScript라 자동 탐색이 못 찾음)
+  U("부산대학교", "부산광역시", "교수학습지원센터 교수 공지사항", "https://ctl.pusan.ac.kr/ctl/13296/subview.do", "innov"),
   U("충남대학교", "대전광역시", "교육혁신본부 공지", "https://ile.cnu.ac.kr/ile/community/notice.do", "innov"),
   U("건국대학교", "서울특별시", "교수학습센터 소식", "https://ctl.konkuk.ac.kr/ctl/16116/subview.do", "innov"),
   U("경희대학교", "서울특별시", "공지사항", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316"),
@@ -106,7 +108,8 @@ const GEN = (generated as { universities: GenUniv[] }).universities;
 export const BOARDS: Board[] = (() => {
   const all = [
     ...MANUAL_BOARDS,
-    ...GEN.flatMap((u) => u.boards.map((b) => U(u.univ, u.region, b.label, b.url, b.kind))),
+    // 자동 탐색이 http 주소로 찾은 게시판은 https로 읽는다(수집기는 https만 허용, 2026-12-15 동아대·배재대 등 7개 사례)
+    ...GEN.flatMap((u) => u.boards.map((b) => U(u.univ, u.region, b.label, b.url.replace(/^http:\/\//, "https://"), b.kind))),
     ...ASSOC_BOARDS,
   ];
   const seen = new Set<string>();

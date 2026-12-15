@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { findOrg, NEWS_FEEDS, type NewsFeed } from "@/config/univEvents";
 import { classifyEvent, RULES_VERSION } from "@/lib/engine/events";
 import { decodeEntities, politeFetch } from "../scrape";
-import { findEventDate } from "./univBoard";
+import { findEventDate, titleEventDate } from "./univBoard";
 import type { BoardResult, UnivEvent } from "./univEvents";
 
 /**
@@ -52,7 +52,7 @@ export function newsToEvent(it: RssItem, feed: NewsFeed): UnivEvent | null {
   const named = it.title.match(ORG_LIKE)?.[0];
   const org = findOrg(it.title) ?? (named ? { name: named, region: "협의체", group: "협의체" as const } : null) ?? findOrg(it.desc);
   if (!org) return null;
-  let eventDate = findEventDate(it.desc) ?? undefined;
+  let eventDate = findEventDate(it.desc) ?? titleEventDate(it.title, it.date) ?? undefined;
   if (eventDate && eventDate < shiftDays(it.date, -30)) eventDate = undefined;
   return {
     id: idOf(it.link), univ: org.name, region: org.region, group: org.group, source: "news",

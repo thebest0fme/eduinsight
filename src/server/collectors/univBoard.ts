@@ -110,6 +110,20 @@ export function parseBoard(html: string, baseUrl: string): BoardRow[] {
   return rows;
 }
 
+/**
+ * 제목에 적힌 행사일: "12/15(화) 미래수업포럼", "12월 16일(수) 포럼", "[12.18] 세미나"
+ * 연도가 없으므로 게시일 기준으로 정한다(게시 월보다 2달 넘게 앞선 달이면 다음 해)
+ */
+export function titleEventDate(title: string, postedAt: string): string | null {
+  const full = normDate(title);
+  if (full) return full;
+  const m = title.match(/(?<![\d.])(\d{1,2})\s*(?:\/|\.|월)\s*(\d{1,2})\s*일?\s*(?:\(\s*[월화수목금토일]\s*\)|(?=\s*[\])]))/);
+  if (!m || !valid(m[1], m[2]) || !/^\d{4}-\d{2}/.test(postedAt)) return null;
+  let y = Number(postedAt.slice(0, 4));
+  if (Number(m[1]) < Number(postedAt.slice(5, 7)) - 2) y++;
+  return fmt(String(y), m[1], m[2]);
+}
+
 /** 상세 본문에서 행사 일시를 찾는다 (일시·날짜·기간 항목 우선) */
 export function findEventDate(text: string): string | null {
   const labeled = text.match(/(일\s*시|일\s*자|날\s*짜|기\s*간|행사일)\s*[:：]?\s*([^\n]{0,60})/);
